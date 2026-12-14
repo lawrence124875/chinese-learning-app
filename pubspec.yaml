@@ -1,0 +1,30 @@
+name: chineseaudio
+description: "中文背景朗讀（Chinese Audio Cruise）— 給外國人自學中文的背景朗讀 App"
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_tts: ^4.0.2
+  audio_service: ^0.18.15
+  shared_preferences: ^2.2.3
+  url_launcher: ^6.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  # App 內容（詞表、拼音、14 語釋義）在私人 repo chinese-app-builds 的 app/，
+  # 建置時複製到 assets/content/，不放進公開 repo。
+  assets:
+    - assets/content/
+    - assets/content/levels/

@@ -1,0 +1,19 @@
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+*.iml
+.idea/
+.vscode/
+android/
+ios/
+*.jks
+*.keystore
+key.properties
+# App 內容由 CI 從私人 repo 複製進來，不進公開 repo
+assets/content/*
+!assets/content/.gitkeep
+!assets/content/levels/
+assets/content/levels/*
+!assets/content/levels/.gitkeep

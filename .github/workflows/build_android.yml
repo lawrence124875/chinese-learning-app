@@ -1,0 +1,99 @@
+name: Build Android
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+    inputs:
+      build_aab:
+        description: '也建上架用 AAB（Lawrence 決定：16 語釋義全部完成後才建）'
+        type: boolean
+        default: false
+
+concurrency:
+  group: android-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      HAS_TOKEN: ${{ secrets.BUILDS_REPO_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          # 比照謙卦／奇門：3.50.0 release lint 在 JDK 17 崩潰，固定 3.47.9
+          flutter-version: '3.47.9'
+          cache: true
+
+      - name: 產生 Android 平台資料夾
+        run: |
+          flutter create --platforms=android --project-name=chineseaudio --org com.lclab .
+          rm -f test/widget_test.dart
+
+      # App 內容（詞表、14 語釋義）在私人 repo chinese-app-builds 的 app/，不進公開 repo
+      - name: 取得 App 內容
+        if: ${{ env.HAS_TOKEN == 'true' }}
+        uses: actions/checkout@v5
+        with:
+          repository: lawrence124875/chinese-app-builds
+          token: ${{ secrets.BUILDS_REPO_TOKEN }}
+          path: _content
+          sparse-checkout: app
+
+      - name: 複製 App 內容
+        run: bash scripts/fetch_content.sh
+
+      - name: 套用 Android 設定（名稱、背景播放、簽署）
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: bash scripts/patch_android.sh
+
+      - run: flutter pub get
+
+      - name: 建置 APK（release）
+        run: |
+          set +e
+          flutter build apk --release --build-number=${{ github.run_number }} > /tmp/build.log 2>&1; s=$?
+          tail -n 30 /tmp/build.log
+          [ $s -ne 0 ] && grep -E "\.dart:[0-9]+|Error:|error:|FAILURE|What went wrong" /tmp/build.log | head -30 | while IFS= read -r l; do echo "::error::$l"; done
+          exit $s
+
+      - name: 建置 AAB（release）
+        if: ${{ inputs.build_aab }}
+        run: flutter build appbundle --release --build-number=${{ github.run_number }}
+
+      - name: 大小摘要
+        if: ${{ always() }}
+        run: echo "::notice title=大小::APK $(( $(stat -c %s build/app/outputs/flutter-apk/app-release.apk 2>/dev/null || echo 0) / 1024 )) KB；簽署 ${SIGNING:-?}"
+
+      # ⚠️ APK／AAB 絕不放公開 repo Artifacts，一律發佈到私人 repo chinese-app-builds 的 Release
+      - name: 發佈到私人 repo Release
+        if: ${{ github.ref == 'refs/heads/main' && env.HAS_TOKEN == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.BUILDS_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          ver=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
+          n=${{ github.run_number }}
+          files=("chinese_${ver}_run${n}.apk")
+          cp build/app/outputs/flutter-apk/app-release.apk "${files[0]}"
+          if [ -f build/app/outputs/bundle/release/app-release.aab ]; then
+            cp build/app/outputs/bundle/release/app-release.aab "chinese_${ver}_run${n}_play.aab"; files+=("chinese_${ver}_run${n}_play.aab")
+          fi
+          gh release create "android-run${n}" "${files[@]}" --repo lawrence124875/chinese-app-builds \
+            --title "中文背景朗讀 Android ${ver}（run ${n}）" \
+            --notes "commit ${{ github.sha }}；簽署：${SIGNING}（debug＝測試用，不能上架）"
+          echo "::notice title=Release::chinese-app-builds android-run${n}"
+
+      - name: 沒有權杖時提醒
+        if: ${{ env.HAS_TOKEN != 'true' }}
+        run: echo "::warning title=未發佈::Secret BUILDS_REPO_TOKEN 未設定，APK 已建好但沒有發佈（不放公開 Artifacts）"

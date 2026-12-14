@@ -1,0 +1,52 @@
+name: Build iOS IPA (unsigned, manual)
+# 未簽署 IPA，Lawrence 用 Sideloadly／Impactor 以免費 Apple ID 側載（每 7 天重簽）。只手動觸發。
+on:
+  workflow_dispatch: {}
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      HAS_TOKEN: ${{ secrets.BUILDS_REPO_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: '3.47.9'
+          cache: true
+      - run: flutter create --platforms=ios --project-name=chineseaudio --org com.lclab . && rm -f test/widget_test.dart
+      - name: 取得 App 內容
+        if: ${{ env.HAS_TOKEN == 'true' }}
+        uses: actions/checkout@v5
+        with:
+          repository: lawrence124875/chinese-app-builds
+          token: ${{ secrets.BUILDS_REPO_TOKEN }}
+          path: _content
+          sparse-checkout: app
+      - run: bash scripts/fetch_content.sh
+      - run: flutter pub get
+      - run: flutter build ios --config-only --release --no-codesign || true
+      - run: bash scripts/patch_ios.sh
+      - name: 建置 iOS（未簽署）
+        run: |
+          set +e
+          flutter build ios --release --no-codesign > /tmp/ios.log 2>&1; s=$?
+          tail -n 30 /tmp/ios.log
+          [ $s -ne 0 ] && grep -E "\.dart:[0-9]+|Error:|error:|Swift Compiler Error" /tmp/ios.log | head -30 | while IFS= read -r l; do echo "::error::$l"; done
+          exit $s
+      - name: 打包 IPA
+        run: |
+          rm -rf Payload && mkdir Payload
+          ditto build/ios/iphoneos/Runner.app Payload/Runner.app
+          xattr -cr Payload; find Payload -name '.DS_Store' -delete
+          zip -qr -X chinese.ipa Payload && unzip -tq chinese.ipa && ls -lh chinese.ipa
+      - name: 發佈到私人 repo Release
+        if: ${{ env.HAS_TOKEN == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.BUILDS_REPO_TOKEN }}
+        run: |
+          ver=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
+          f="chinese-ios_${ver}_run${{ github.run_number }}.ipa"; cp chinese.ipa "$f"
+          gh release create "ios-run${{ github.run_number }}" "$f" --repo lawrence124875/chinese-app-builds \
+            --title "中文背景朗讀 iOS ${ver}（run ${{ github.run_number }}）" --notes "commit ${{ github.sha }}；未簽署，側載用。"
