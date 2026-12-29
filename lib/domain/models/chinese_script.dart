@@ -12,6 +12,10 @@ class ChineseScript {
   /// 是否顯示拼音。
   static bool showPinyin = true;
 
+  /// 這個詞要顯示的拼音；設定關掉或沒有拼音時為 null。
+  static String? pinyinOrNull(String pinyin) =>
+      showPinyin && pinyin.isNotEmpty ? pinyin : null;
+
   /// 詞表朗讀語言（大陸普通話）。
   static const ttsLocale = 'zh-CN';
 }

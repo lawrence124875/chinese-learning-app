@@ -1,7 +1,12 @@
 name: Build iOS IPA (unsigned, manual)
-# 未簽署 IPA，Lawrence 用 Sideloadly／Impactor 以免費 Apple ID 側載（每 7 天重簽）。只手動觸發。
+# Lawrence 自用的 iOS 全解鎖版（FORCE_PREMIUM：無廣告、無訂閱，含桌面小工具）。比照英文版與奇門。
+# 未簽署 IPA，用 Impactor／Sideloadly 以免費 Apple ID 側載（每 7 天重簽）。只手動觸發。
+# ⚠️ IPA 絕不放公開 repo Artifacts，只發佈到私人 repo chinese-app-builds 的 Release。
 on:
   workflow_dispatch: {}
+concurrency:
+  group: ios-build
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: macos-latest
@@ -27,26 +32,47 @@ jobs:
       - run: bash scripts/fetch_content.sh
       - run: flutter pub get
       - run: flutter build ios --config-only --release --no-codesign || true
-      - run: bash scripts/patch_ios.sh
-      - name: 建置 iOS（未簽署）
+      - name: iOS 修補（圖示、語言、通知、桌面小工具）
+        env:
+          FIREBASE_GOOGLE_SERVICE_INFO_PLIST: ${{ secrets.FIREBASE_GOOGLE_SERVICE_INFO_PLIST }}
+        run: bash scripts/patch_ios.sh
+      - name: 建置 iOS（全解鎖、未簽署）
         run: |
           set +e
-          flutter build ios --release --no-codesign > /tmp/ios.log 2>&1; s=$?
+          flutter build ios --release --no-codesign --build-number=${{ github.run_number }} \
+            --dart-define=FORCE_PREMIUM=true > /tmp/ios.log 2>&1; s=$?
           tail -n 30 /tmp/ios.log
-          [ $s -ne 0 ] && grep -E "\.dart:[0-9]+|Error:|error:|Swift Compiler Error" /tmp/ios.log | head -30 | while IFS= read -r l; do echo "::error::$l"; done
+          [ $s -ne 0 ] && grep -E "\.dart:[0-9]+|Error:|error:|Swift Compiler Error|pod install" /tmp/ios.log | head -30 | while IFS= read -r l; do echo "::error::$l"; done
           exit $s
       - name: 打包 IPA
         run: |
+          set -euo pipefail
           rm -rf Payload && mkdir Payload
           ditto build/ios/iphoneos/Runner.app Payload/Runner.app
           xattr -cr Payload; find Payload -name '.DS_Store' -delete
-          zip -qr -X chinese.ipa Payload && unzip -tq chinese.ipa && ls -lh chinese.ipa
+          app=Payload/Runner.app; appex="$app/PlugIns/WordWidget.appex"
+          test -d "$appex" || { echo "::error::IPA 裡沒有 WordWidget.appex"; exit 1; }
+          PB=/usr/libexec/PlistBuddy
+          # 小工具版本號要跟 App 一致
+          for k in CFBundleShortVersionString CFBundleVersion; do
+            $PB -c "Set :$k $($PB -c "Print :$k" "$app/Info.plist")" "$appex/Info.plist"
+          done
+          # ad-hoc 簽章帶 entitlements（同奇門）：側載工具從簽章讀 App Group，App 與小工具才會共用同一群組
+          for fw in "$app"/Frameworks/*; do codesign -f -s - "$fw"; done
+          codesign -f -s - --entitlements ios/WordWidget/WordWidget.entitlements "$appex"
+          codesign -f -s - --entitlements ios/Runner/Runner.entitlements "$app"
+          codesign -d --entitlements - "$appex" 2>&1 | grep -q application-groups || echo "::warning::小工具簽章未見 application-groups"
+          words=$(ls "$app"/Frameworks/App.framework/flutter_assets/assets/content/levels | wc -l | tr -d ' ')
+          echo "::notice title=IPA::$($PB -c 'Print :CFBundleIdentifier' "$app/Info.plist")；最低 iOS $($PB -c 'Print :MinimumOSVersion' "$app/Info.plist")；詞表 ${words} 級；小工具有"
+          zip -qry -X chinese.ipa Payload && unzip -tq chinese.ipa && ls -lh chinese.ipa
       - name: 發佈到私人 repo Release
         if: ${{ env.HAS_TOKEN == 'true' }}
         env:
           GH_TOKEN: ${{ secrets.BUILDS_REPO_TOKEN }}
         run: |
           ver=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
-          f="chinese-ios_${ver}_run${{ github.run_number }}.ipa"; cp chinese.ipa "$f"
-          gh release create "ios-run${{ github.run_number }}" "$f" --repo lawrence124875/chinese-app-builds \
-            --title "中文聽覺巡航 iOS ${ver}（run ${{ github.run_number }}）" --notes "commit ${{ github.sha }}；未簽署，側載用。"
+          n=${{ github.run_number }}
+          f="chinese-ios_${ver}_run${n}_unlocked.ipa"; cp chinese.ipa "$f"
+          gh release create "ios-personal-run${n}" "$f" --repo lawrence124875/chinese-app-builds \
+            --title "中文聽覺巡航 iOS 自用全解鎖版 ${ver}（run ${n}）" --notes "commit ${{ github.sha }}；未簽署，Impactor 側載用，免費 Apple ID 每 7 天重簽。含桌面小工具（iOS 17+）。沒有 iOS Firebase 設定時，意見回饋送不出去。"
+          echo "::notice title=Release::chinese-app-builds ios-personal-run${n}"

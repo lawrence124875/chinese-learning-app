@@ -381,5 +381,6 @@
   "simplifiedLabel": "簡体字（オフ＝繁体字）",
   "showPinyinLabel": "ピンインを表示",
   "lcLabEnglishName": "スマートリスニング・クルーズ",
-  "lcLabEnglishDesc": "聞いて覚える英語：重要単語とフレーズをバックグラウンドで読み上げ"
+  "lcLabEnglishDesc": "聞いて覚える英語：重要単語とフレーズをバックグラウンドで読み上げ",
+  "shareUsageLabel": "匿名の利用統計とクラッシュレポートを送信"
 }

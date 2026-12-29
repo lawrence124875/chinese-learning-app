@@ -381,5 +381,6 @@
   "simplifiedLabel": "Caracteres simplificados (desligado = tradicionais)",
   "showPinyinLabel": "Mostrar pinyin",
   "lcLabEnglishName": "Aprender Inglês Ouvindo",
-  "lcLabEnglishDesc": "Aprenda inglês ouvindo: palavras e frases essenciais lidas em segundo plano"
+  "lcLabEnglishDesc": "Aprenda inglês ouvindo: palavras e frases essenciais lidas em segundo plano",
+  "shareUsageLabel": "Compartilhar estatísticas de uso anônimas e relatórios de falhas"
 }

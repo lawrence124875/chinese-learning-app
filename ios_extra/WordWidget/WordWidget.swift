@@ -35,7 +35,7 @@ struct WordProvider: TimelineProvider {
   }
 
   func placeholder(in context: Context) -> WordEntry {
-    WordEntry(date: Date(), word: .init(w: "cruise", m: "巡航", e: "", t: "", l: "en-US"), hint: "", starMode: false,
+    WordEntry(date: Date(), word: .init(w: "你好", m: "nǐ hǎo  hello", e: "", t: "", l: "zh-CN"), hint: "", starMode: false,
               starred: false, hidden: false, revealText: "", canPrev: false)
   }
 
@@ -125,8 +125,8 @@ struct WordWidget: Widget {
     StaticConfiguration(kind: "WordWidget", provider: WordProvider()) { entry in
       WordWidgetView(entry: entry)
     }
-    .configurationDisplayName("智慧聽覺巡航")
-    .description("單字、翻譯和例句，每 30 分鐘換一個")
+    .configurationDisplayName("中文聽覺巡航")
+    .description("中文、拼音、翻譯和例句，每 30 分鐘換一個")
     .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
   }
 }

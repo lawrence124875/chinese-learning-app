@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../domain/models/chinese_script.dart';
 import '../../../domain/models/word_item.dart';
 import '../../../domain/services/free_tier.dart';
 import '../../../domain/services/listening_quiz.dart';
@@ -180,6 +181,13 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen> {
                 style:
                     const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
           ),
+        if (_picked != null)
+          if (ChineseScript.pinyinOrNull(_ds.items[q.index].pinyin)
+              case final p?)
+            Text(p,
+                key: const Key('quiz_pinyin'),
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 16, color: scheme.primary)),
         const SizedBox(height: 16),
         for (final o in q.options)
           Padding(

@@ -797,5 +797,6 @@
   "simplifiedLabel": "簡體字（關閉＝繁體）",
   "showPinyinLabel": "顯示拼音",
   "lcLabEnglishName": "智慧聽覺巡航",
-  "lcLabEnglishDesc": "聽著學英文：核心單字與片語背景朗讀"
+  "lcLabEnglishDesc": "聽著學英文：核心單字與片語背景朗讀",
+  "shareUsageLabel": "分享匿名使用統計與當機報告"
 }

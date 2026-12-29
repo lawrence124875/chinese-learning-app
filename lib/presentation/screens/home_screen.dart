@@ -668,6 +668,8 @@ class _WordCard extends StatelessWidget {
                 appState.currentExampleText!,
                 key: const Key('home_example_text'),
                 textAlign: TextAlign.center,
+                // 中文例句由左到右（阿拉伯文介面句尾標點才不會跑到左邊）
+                textDirection: TextDirection.ltr,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

@@ -381,5 +381,6 @@
   "simplifiedLabel": "Simplified characters (off = traditional)",
   "showPinyinLabel": "Show pinyin",
   "lcLabEnglishName": "English Words Audio Cruise",
-  "lcLabEnglishDesc": "Learn English by listening: core words and phrases read aloud in the background"
+  "lcLabEnglishDesc": "Learn English by listening: core words and phrases read aloud in the background",
+  "shareUsageLabel": "Share anonymous usage stats & crash reports"
 }

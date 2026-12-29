@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../domain/models/chinese_script.dart';
 import '../../../domain/models/word_item.dart';
 import '../../../domain/services/free_tier.dart';
 import '../../../domain/services/word_search.dart';
@@ -13,9 +14,10 @@ import '../../../data/sources/background_l10n.dart';
 import '../../dataset_labels.dart';
 import '../../providers/app_state.dart';
 import '../../widgets/free_limit_sheet.dart';
+import '../../widgets/ltr_text.dart';
 import '../paywall_screen.dart';
 
-/// v40 搜尋單字：英文或目前翻譯語言。不在免費範圍內的字只顯示翻譯與發音，
+/// v40 搜尋單字：中文、拼音或目前翻譯語言。不在免費範圍內的字只顯示翻譯與發音，
 /// 不能加入播放、不顯示例句（不繞過免費範圍）。
 class WordSearchScreen extends StatefulWidget {
   const WordSearchScreen({super.key});
@@ -96,7 +98,13 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
                       title: Text(h.item.word,
                           style: const TextStyle(fontWeight: FontWeight.w600)),
                       subtitle: Text(
-                        [if (meaning.isNotEmpty) meaning, datasetShortName(h.dataset, l)]
+                        [
+                          if (ChineseScript.pinyinOrNull(h.item.pinyin)
+                              case final p?)
+                            p,
+                          if (meaning.isNotEmpty) meaning,
+                          datasetShortName(h.dataset, l),
+                        ]
                             .join('  ·  '),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -190,6 +198,10 @@ class _WordDetailSheetState extends State<_WordDetailSheet> {
                   ),
               ],
             ),
+            if (ChineseScript.pinyinOrNull(item.pinyin) case final p?)
+              LtrText(p,
+                  key: const Key('search_detail_pinyin'),
+                  style: TextStyle(color: scheme.primary, fontSize: 17)),
             if (meaning.isNotEmpty)
               Text(meaning,
                   textDirection: app.meaningIsRtlIn(ds, item)
@@ -241,7 +253,11 @@ class _WordDetailSheetState extends State<_WordDetailSheet> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(s.displayText),
+                              LtrText(s.displayText),
+                              if (ChineseScript.showPinyin && s.pinyin != null)
+                                LtrText(s.pinyin!,
+                                    style: TextStyle(
+                                        color: scheme.outline, fontSize: 13)),
                               if (s.translationFor(key) != null)
                                 Text(s.translationFor(key)!.text,
                                     style: TextStyle(

@@ -381,5 +381,6 @@
   "simplifiedLabel": "간체자(끄면 번체자)",
   "showPinyinLabel": "병음 표시",
   "lcLabEnglishName": "스마트 리스닝 크루즈",
-  "lcLabEnglishDesc": "들으며 배우는 영어: 핵심 단어와 표현을 백그라운드로 읽어 줘요"
+  "lcLabEnglishDesc": "들으며 배우는 영어: 핵심 단어와 표현을 백그라운드로 읽어 줘요",
+  "shareUsageLabel": "익명 사용 통계 및 오류 보고서 공유"
 }
