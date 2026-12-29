@@ -23,6 +23,8 @@ class FeedbackService {
       'contactEmail': contactEmail,
       'appVersion': '${info.version}+${info.buildNumber}',
       'platform': 'android',
+      // 與其他 LC Lab App 共用同一個 feedback 集合，用套件名稱區分是哪個 App
+      'app': info.packageName,
       // 使用者當時的 App 介面語言，方便判斷該用哪種語言回覆
       'locale': locale,
       'createdAt': FieldValue.serverTimestamp(),
