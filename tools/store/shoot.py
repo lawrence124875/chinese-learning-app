@@ -46,7 +46,7 @@ def ui_ready():
     sh('settings put global sysui_demo_allowed 1')
     for k in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'):
         sh(f'settings put global {k} 0')
-    sh('svc wifi disable; svc data disable; cmd connectivity airplane-mode enable')
+    sh('locksettings set-disabled false'); sh('svc wifi disable; svc data disable; cmd connectivity airplane-mode enable')
     sh('input keyevent 224; wm dismiss-keyguard')
 
 
@@ -63,7 +63,7 @@ def seed(simplified, dark=False, step=90, example=True):
     day = (now - datetime.datetime(1970, 1, 1)).days
     learned = [f'tbcl_l1:{i}' for i in range(0, 246)] + [f'tbcl_l2:{i}' for i in range(0, 58)]
     starred = [44, 60, 77, 333]
-    cards = {f'tbcl_l1:{i}': [2, day - 1, 3, 0] for i in (230, 90, 200, 360, 300, 260, 150, 120, 12, 0, 5, 180)}
+    cards = {f'tbcl_l1:{i}': [2, day - 1, 3, 0] for i in (230, 200, 360, 300, 260, 180)}
     s = dict(scopeMode=1, readMode=1, repeatCount=2, speakOnManualNavigate=False, showTranslation=True,
              intervalSeconds=1.5, speechRate=0.4, voiceId=None, settingsPanelExpanded=False, wordSize=2,
              appearance=2 if dark else 1, speakExample=example, speakExampleTranslation=True,
@@ -154,7 +154,7 @@ def run(lang):
 
     def levels(): tap(L['switchDatasetButton']); shot(d, 'levels'); back()
 
-    def sentences(): tap(L['introTitle7'][:14], wait=3); find(L['peCoverageTitle']); shot(d, 'sentences'); back()
+    def sentences(): tap(L['introTitle7'][:14], wait=3); find(L['peCoverageTitle']); tap(L['peModeAll'], True); shot(d, 'sentences'); back()
 
     def review():
         tap(L['reviewTitle'], wait=2.5); tap(L['reviewShowAnswer'], True); shot(d, 'review'); back()
@@ -174,8 +174,14 @@ def run(lang):
 
     def lock():
         seed(simp); launch(); tap(L['playShortStart'], True, 2)
-        sh('input keyevent 223'); time.sleep(1.5); sh('input keyevent 224'); time.sleep(2); demo(); time.sleep(1)
-        shot(d, 'lock'); sh('wm dismiss-keyguard'); sh(f'am force-stop {PKG}')
+        for _ in range(12):  # 等念到例句，首頁單字卡會多出例句
+            if any(L['playShortPause'] == n[0].strip() for n in nodes()) and len([n for n in nodes() if re.search(r'[\u4e00-\u9fff]{3}.*[。？！]', n[0])]) > 0: break
+            time.sleep(.5)
+        shot(d, 'playing')
+        sh('input keyevent 223'); time.sleep(2); sh('input keyevent 224'); time.sleep(2.5); demo(); time.sleep(1)
+        shot(d, 'lock'); print('playback', sh('dumpsys media_session | grep -E "state=PlaybackState|description=" | head -4'))
+        print('voices', sh('settings get secure tts_default_synth; pm list packages | grep -i tts'))
+        sh('wm dismiss-keyguard'); sh('cmd statusbar expand-notifications'); time.sleep(1.5); shot(d, 'shade'); sh('cmd statusbar collapse'); sh(f'am force-stop {PKG}')
 
     for n, f in (('home', home), ('levels', levels), ('sentences', sentences), ('review', review),
                  ('quiz', quiz), ('stats', stats), ('dark', dark), ('lock', lock)):

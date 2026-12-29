@@ -42,7 +42,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: python3 tools/store/shoot.py "$RUNNER_TEMP/apk/app.apk" "$RUNNER_TEMP/shots" "${{ inputs.langs || vars.STORE_LANGS || 'en,zh-Hant,ar' }}"
+          script: python3 tools/store/shoot.py "$RUNNER_TEMP/apk/app.apk" "$RUNNER_TEMP/shots" "${{ inputs.langs || vars.STORE_LANGS || 'en' }}"
       - name: 打包到私人 repo
         if: ${{ !cancelled() }}
         run: |
