@@ -35,12 +35,14 @@ def shot(lang, key):
     if not src.exists(): return f'{lang}/{key} 沒有原始畫面'
     d = out / lang; d.mkdir(parents=True, exist_ok=True)
     t = CAP[lang][key]
-    body = f'<h1>{html.escape(t)}</h1><div class="p"><img src="{src.resolve().as_uri()}"></div>'
+    body = f'<h1>{html.escape(t)}</h1><div class="p"><div class="s"><img src="{src.resolve().as_uri()}"></div></div>'
+    cut = 72 if key == '2_lock' else 0  # 鎖屏狀態列有模擬器的電信商名稱，裁掉
     css = ('body{display:flex;flex-direction:column;align-items:center}'
            'h1{height:330px;width:960px;display:flex;align-items:center;justify-content:center;text-align:center;'
            f'font-size:{76 if len(t) < 26 else 68}px;line-height:1.22;font-weight:800;text-wrap:balance}}'
            '.p{width:836px;padding:18px;background:#2b2140;border-radius:78px;box-shadow:0 30px 70px #7a430055}'
-           'img{width:800px;display:block;border-radius:62px}')
+           '.s{border-radius:62px;overflow:hidden}'
+           f'img{{width:800px;display:block;margin-top:-{cut}px}}')
     chrome(wrap(lang, body, css, 1080, 1920), d / f'{key}.png', 1080, 1920)
 
 
