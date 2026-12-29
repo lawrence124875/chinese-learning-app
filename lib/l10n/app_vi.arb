@@ -1,6 +1,6 @@
 {
   "@@locale": "vi",
-  "appTitle": "Học Từ Vựng Tiếng Trung Qua Nghe",
+  "appTitle": "Học Tiếng Trung Qua Nghe",
   "statsTooltip": "Thống kê học tập",
   "moreTooltip": "Thêm",
   "menuPremium": "Nâng cấp Premium",
@@ -182,7 +182,7 @@
   "importVoiceMissing": "Điện thoại chưa có giọng đọc \"{language}\" nên sẽ không đọc được. Hãy cài gói giọng nói trong \"Cài đặt → Chuyển văn bản thành giọng nói\".",
   "importVoiceUnknown": "Không thể kiểm tra điện thoại có giọng đọc \"{language}\" hay không. Nếu không nghe được, hãy cài gói giọng nói trong \"Cài đặt → Chuyển văn bản thành giọng nói\".",
   "menuShare": "Chia sẻ với bạn bè",
-  "shareMessage": "Mình giới thiệu ứng dụng \"Học Từ Vựng Tiếng Trung Qua Nghe\": học từ vựng tiếng Trung hằng ngày theo từng cấp độ, pinyin và nghĩa được đọc nền khi bạn đi làm, đi bộ hay làm việc nhà. Tải miễn phí:",
+  "shareMessage": "Mình giới thiệu ứng dụng \"Học Tiếng Trung Qua Nghe\": học từ vựng tiếng Trung hằng ngày theo từng cấp độ, pinyin và nghĩa được đọc nền khi bạn đi làm, đi bộ hay làm việc nhà. Tải miễn phí:",
   "menuAdPrivacy": "Cài đặt quyền riêng tư quảng cáo",
   "switchDatasetButton": "Đổi tài liệu",
   "unlockMoreButton": "Mở thêm",

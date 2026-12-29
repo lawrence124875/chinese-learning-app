@@ -19,7 +19,7 @@ proj.build_configurations.each { |c| c.build_settings['IPHONEOS_DEPLOYMENT_TARGE
 proj.save
 RUBY
 setp() { $PB -c "Delete :$1" "$PLIST" 2>/dev/null || true; $PB -c "Add :$1 $2 $3" "$PLIST"; }
-setp CFBundleDisplayName string "Chinese Audio Cruise"
+setp CFBundleDisplayName string "Learn Chinese: Audio Cruise"
 $PB -c "Delete :UIBackgroundModes" "$PLIST" 2>/dev/null || true
 $PB -c "Add :UIBackgroundModes array" "$PLIST"
 $PB -c "Add :UIBackgroundModes:0 string audio" "$PLIST"

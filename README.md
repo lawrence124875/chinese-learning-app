@@ -1,4 +1,4 @@
-# 中文背景朗讀（Chinese Audio Cruise）
+# 中文聽覺巡航（Learn Chinese: Audio Cruise）
 
 給外國人自學中文的背景朗讀 App（Flutter，LC Lab）。
 
