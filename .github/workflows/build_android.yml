@@ -180,7 +180,7 @@ jobs:
             cp build/app/outputs/bundle/release/app-release.aab "chinese_${ver}_run${n}_play.aab"; files+=("chinese_${ver}_run${n}_play.aab")
           fi
           gh release create "android-run${n}" "${files[@]}" --repo lawrence124875/chinese-app-builds \
-            --title "中文背景朗讀 Android ${ver}（run ${n}）" \
+            --title "中文聽覺巡航 Android ${ver}（run ${n}）" \
             --notes "commit ${{ github.sha }}；簽署：${SIGNING}（debug＝測試用，不能上架）。_unlocked＝全解鎖測試版（FORCE_PREMIUM），一般版＝照免費／訂閱規則。兩個同套件名，一次只能裝一個。"
           echo "::notice title=Release::chinese-app-builds android-run${n}"
 

@@ -1,6 +1,6 @@
 {
   "@@locale": "zh",
-  "appTitle": "中文背景朗讀",
+  "appTitle": "中文聽覺巡航",
   "statsTooltip": "學習統計",
   "moreTooltip": "更多",
   "menuPremium": "升級 Premium",
@@ -349,7 +349,7 @@
     }
   },
   "menuShare": "分享給朋友",
-  "shareMessage": "推薦你一個學中文的 App「中文背景朗讀」：一級一級學日常華語詞彙，拼音和意思在背景朗讀，通勤、走路、做家事時都能聽。免費下載：",
+  "shareMessage": "推薦你一個學中文的 App「中文聽覺巡航」：一級一級學日常華語詞彙，拼音和意思在背景朗讀，通勤、走路、做家事時都能聽。免費下載：",
   "@menuShare": {
     "description": "選單：分享 App 給朋友（依測試者回饋新增，第十五版）"
   },

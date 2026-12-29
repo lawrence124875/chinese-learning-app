@@ -1,6 +1,6 @@
 {
   "@@locale": "id",
-  "appTitle": "Kosakata Mandarin Sambil Dengar",
+  "appTitle": "Belajar Mandarin Sambil Dengar",
   "statsTooltip": "Statistik belajar",
   "moreTooltip": "Lainnya",
   "menuPremium": "Upgrade ke Premium",
@@ -182,7 +182,7 @@
   "importVoiceMissing": "Ponsel belum punya suara pembacaan \"{language}\", jadi tidak bisa dibacakan. Pasang paket suaranya di \"Setelan → Text-to-speech\".",
   "importVoiceUnknown": "Tidak dapat memeriksa apakah ponsel punya suara pembacaan \"{language}\". Jika tidak terbaca, pasang paket suaranya di \"Setelan → Text-to-speech\".",
   "menuShare": "Bagikan ke teman",
-  "shareMessage": "Coba aplikasi \"Kosakata Mandarin Sambil Dengar\": belajar kosakata bahasa Mandarin sehari-hari level demi level, dengan pinyin dan arti yang dibacakan di latar belakang saat perjalanan, jalan kaki, atau mengerjakan pekerjaan rumah. Unduh gratis:",
+  "shareMessage": "Coba aplikasi \"Belajar Mandarin Sambil Dengar\": belajar kosakata bahasa Mandarin sehari-hari level demi level, dengan pinyin dan arti yang dibacakan di latar belakang saat perjalanan, jalan kaki, atau mengerjakan pekerjaan rumah. Unduh gratis:",
   "menuAdPrivacy": "Pengaturan privasi iklan",
   "switchDatasetButton": "Ganti materi",
   "unlockMoreButton": "Buka lagi",

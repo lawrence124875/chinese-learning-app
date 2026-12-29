@@ -1,6 +1,6 @@
 {
   "@@locale": "zh_Hans",
-  "appTitle": "中文背景朗读",
+  "appTitle": "中文听觉巡航",
   "statsTooltip": "学习统计",
   "moreTooltip": "更多",
   "menuPremium": "升级 Premium",
@@ -182,7 +182,7 @@
   "importVoiceMissing": "手机目前没有「{language}」的朗读语音，会念不出来。请到手机“设置 → 文字转语音”安装该语言的语音包。",
   "importVoiceUnknown": "无法确认手机是否有「{language}」的朗读语音。如果之后念不出来，请到手机“设置 → 文字转语音”安装该语言的语音包。",
   "menuShare": "分享给朋友",
-  "shareMessage": "推荐你一个学中文的 App「中文背景朗读」：一级一级学日常中文词汇，拼音和意思在后台朗读，通勤、走路、做家务时都能听。免费下载：",
+  "shareMessage": "推荐你一个学中文的 App「中文听觉巡航」：一级一级学日常中文词汇，拼音和意思在后台朗读，通勤、走路、做家务时都能听。免费下载：",
   "menuAdPrivacy": "广告隐私设置",
   "switchDatasetButton": "切换教材",
   "unlockMoreButton": "解锁更多",

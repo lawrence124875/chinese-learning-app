@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Chinese Audio Cruise",
+  "appTitle": "Learn Chinese: Audio Cruise",
   "statsTooltip": "Learning stats",
   "moreTooltip": "More",
   "menuPremium": "Upgrade to Premium",
@@ -182,7 +182,7 @@
   "importVoiceMissing": "Your phone has no text-to-speech voice for \"{language}\", so it can't be read aloud. Install one in Settings → Text-to-speech.",
   "importVoiceUnknown": "Couldn't check whether your phone has a text-to-speech voice for \"{language}\". If it isn't read aloud, install one in Settings → Text-to-speech.",
   "menuShare": "Share with friends",
-  "shareMessage": "Try Chinese Audio Cruise: learn everyday Chinese words level by level, with pinyin and meanings read aloud in the background while you commute, walk or do chores. Free download:",
+  "shareMessage": "Try \"Learn Chinese: Audio Cruise\": learn everyday Chinese words level by level, with pinyin and meanings read aloud in the background while you commute, walk or do chores. Free download:",
   "menuAdPrivacy": "Ad privacy settings",
   "switchDatasetButton": "Change list",
   "unlockMoreButton": "Unlock more",

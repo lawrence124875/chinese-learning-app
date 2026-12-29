@@ -49,4 +49,4 @@ jobs:
           ver=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
           f="chinese-ios_${ver}_run${{ github.run_number }}.ipa"; cp chinese.ipa "$f"
           gh release create "ios-run${{ github.run_number }}" "$f" --repo lawrence124875/chinese-app-builds \
-            --title "中文背景朗讀 iOS ${ver}（run ${{ github.run_number }}）" --notes "commit ${{ github.sha }}；未簽署，側載用。"
+            --title "中文聽覺巡航 iOS ${ver}（run ${{ github.run_number }}）" --notes "commit ${{ github.sha }}；未簽署，側載用。"
