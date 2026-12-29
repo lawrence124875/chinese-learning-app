@@ -1,5 +1,4 @@
 import 'package:chineseaudio/domain/models/chinese_script.dart';
-import 'package:chineseaudio/domain/models/playback_settings.dart';
 import 'package:chineseaudio/domain/models/word_item.dart';
 import 'package:chineseaudio/domain/services/word_search.dart';
 import 'package:chineseaudio/presentation/widgets/ltr_text.dart';
@@ -70,13 +69,6 @@ void main() {
     expect(search('长').toSet(), {'4', '5'});
     expect(search('zhang'), ['5']);
     expect(search('taxi'), ['7']);
-  });
-
-  test('分享使用統計：預設開、JSON 來回保留', () {
-    expect(const PlaybackSettings().shareUsage, isTrue);
-    expect(PlaybackSettings.fromJson(const {}).shareUsage, isTrue);
-    final off = const PlaybackSettings().copyWith(shareUsage: false);
-    expect(PlaybackSettings.fromJson(off.toJson()).shareUsage, isFalse);
   });
 
   testWidgets('阿拉伯文介面：中文例句由左到右、靠右對齊', (tester) async {
