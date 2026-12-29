@@ -381,5 +381,6 @@
   "simplifiedLabel": "Caractères simplifiés (désactivé = traditionnels)",
   "showPinyinLabel": "Afficher le pinyin",
   "lcLabEnglishName": "L'Anglais en Écoutant",
-  "lcLabEnglishDesc": "Apprenez l'anglais en écoutant : mots et expressions clés lus en arrière-plan"
+  "lcLabEnglishDesc": "Apprenez l'anglais en écoutant : mots et expressions clés lus en arrière-plan",
+  "shareUsageLabel": "Partager des statistiques d'utilisation anonymes et les rapports de plantage"
 }

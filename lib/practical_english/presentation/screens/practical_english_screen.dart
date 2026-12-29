@@ -6,6 +6,7 @@ import '../../../data/sources/tts_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../presentation/providers/app_state.dart';
 import '../../../presentation/widgets/free_limit_sheet.dart';
+import '../../../presentation/widgets/ltr_text.dart';
 import '../../domain/models/sentence.dart';
 import '../../domain/services/sentence_selector.dart';
 import '../providers/practical_english_state.dart';
@@ -219,13 +220,13 @@ class _SentenceTile extends StatelessWidget {
     final s = sentences[index];
     return ListTile(
       key: ValueKey('pe_sentence_${s.id}'),
-      title: Text(s.displayText),
+      title: LtrText(s.displayText),
       isThreeLine: ChineseScript.showPinyin && s.pinyin != null,
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (ChineseScript.showPinyin && s.pinyin != null)
-            Text(s.pinyin!, style: Theme.of(context).textTheme.bodySmall),
+            LtrText(s.pinyin!, style: Theme.of(context).textTheme.bodySmall),
           TranslationText(state: state, sentence: s),
           const SizedBox(height: 4),
           Wrap(

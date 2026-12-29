@@ -381,5 +381,6 @@
   "simplifiedLabel": "Basitleştirilmiş karakterler (kapalı = geleneksel)",
   "showPinyinLabel": "Pinyin göster",
   "lcLabEnglishName": "Dinleyerek İngilizce Öğren",
-  "lcLabEnglishDesc": "Dinleyerek İngilizce öğren: temel kelime ve ifadeler arka planda okunur"
+  "lcLabEnglishDesc": "Dinleyerek İngilizce öğren: temel kelime ve ifadeler arka planda okunur",
+  "shareUsageLabel": "Anonim kullanım istatistikleri ve çökme raporlarını paylaş"
 }

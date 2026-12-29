@@ -381,5 +381,6 @@
   "simplifiedLabel": "简体字（关闭＝繁体）",
   "showPinyinLabel": "显示拼音",
   "lcLabEnglishName": "智慧听觉巡航",
-  "lcLabEnglishDesc": "听着学英文：核心单词与短语后台朗读"
+  "lcLabEnglishDesc": "听着学英文：核心单词与短语后台朗读",
+  "shareUsageLabel": "分享匿名使用统计与崩溃报告"
 }

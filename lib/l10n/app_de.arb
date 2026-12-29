@@ -381,5 +381,6 @@
   "simplifiedLabel": "Kurzzeichen (aus = Langzeichen)",
   "showPinyinLabel": "Pinyin anzeigen",
   "lcLabEnglishName": "Englisch Hören & Lernen",
-  "lcLabEnglishDesc": "Englisch hörend lernen: Kernwörter und Wendungen im Hintergrund vorgelesen"
+  "lcLabEnglishDesc": "Englisch hörend lernen: Kernwörter und Wendungen im Hintergrund vorgelesen",
+  "shareUsageLabel": "Anonyme Nutzungsstatistiken & Absturzberichte teilen"
 }

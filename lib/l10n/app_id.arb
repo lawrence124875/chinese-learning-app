@@ -381,5 +381,6 @@
   "simplifiedLabel": "Aksara sederhana (mati = tradisional)",
   "showPinyinLabel": "Tampilkan pinyin",
   "lcLabEnglishName": "Kosakata Inggris Sambil Dengar",
-  "lcLabEnglishDesc": "Belajar bahasa Inggris sambil mendengar: kosakata dan frasa inti dibacakan di latar belakang"
+  "lcLabEnglishDesc": "Belajar bahasa Inggris sambil mendengar: kosakata dan frasa inti dibacakan di latar belakang",
+  "shareUsageLabel": "Bagikan statistik penggunaan anonim & laporan error"
 }

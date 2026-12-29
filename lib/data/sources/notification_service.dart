@@ -450,7 +450,7 @@ class NotificationService {
         componentName: 'com.miui.powerkeeper.ui.HiddenAppsConfigActivity',
         arguments: <String, dynamic>{
           'package_name': 'com.lclab.chineseaudio',
-          'package_label': '智慧聽覺巡航',
+          'package_label': '中文聽覺巡航',
         },
       );
       AdsService.skipNextAppOpenAd();

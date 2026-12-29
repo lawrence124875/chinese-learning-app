@@ -1,6 +1,9 @@
 import '../models/word_item.dart';
 
-/// v40 搜尋單字：英文或目前翻譯語言（16 語）都能搜。
+/// v40 搜尋單字：中文（繁體、簡體、臺灣說法）、拼音或目前翻譯語言（16 語）都能搜。
+///
+/// 拼音不分聲調、空格與隔音符號（`aihao`、`ài hào`、`ai4hao4` 都找得到「愛好」），
+/// ü 可以打成 v 或 u。
 ///
 /// 比對前先 [normalize]：小寫、去重音（越法德西葡波土義印尼）、土耳其 ı/İ、
 /// 德文 ß、全形英數轉半形、片假名轉平假名、阿拉伯文去母音符號與統一
@@ -25,6 +28,9 @@ class WordSearch {
     'ů': 'u', 'ư': 'u', 'ụ': 'u', 'ủ': 'u', 'ũ': 'u', 'ứ': 'u', 'ừ': 'u',
     'ử': 'u', 'ữ': 'u', 'ự': 'u', 'ý': 'y', 'ÿ': 'y', 'ỳ': 'y', 'ỷ': 'y',
     'ỹ': 'y', 'ỵ': 'y', 'ź': 'z', 'ż': 'z', 'ž': 'z',
+    // 拼音第三聲與 ü 的四個聲調（其他聲調上面已有）
+    'ǎ': 'a', 'ǐ': 'i', 'ǒ': 'o', 'ǔ': 'u', 'ǖ': 'u', 'ǘ': 'u', 'ǚ': 'u',
+    'ǜ': 'u', 'ǹ': 'n', 'ḿ': 'm',
     // 阿拉伯文：alef 變體、alef maqsura、ta marbuta
     'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ٱ': 'ا', 'ى': 'ي', 'ة': 'ه',
     '’': "'", '‘': "'", '`': "'",
@@ -82,8 +88,18 @@ class WordSearch {
     return haystack.contains(q) ? 2 : null;
   }
 
-  /// 搜尋 [datasets]：英文欄位，以及 [meaningOf] 給的翻譯（目前翻譯語言）。
-  /// 英文字比翻譯優先；分數相同時短的字優先，再依教材順序。
+  /// 每個詞的比對字串只算一次（一萬三千多詞，每打一個字都要比對）。
+  static final _keys = Expando<_WordKeys>();
+
+  static final _pinyinNoise = RegExp(r"[\s'·\-0-9]");
+  static final _latin = RegExp(r'^[a-z]+$');
+
+  /// 拼音比對用：去聲調、空格、隔音符號與聲調數字，ü／v 都當成 u。
+  static String compactPinyin(String input) =>
+      normalize(input).replaceAll(_pinyinNoise, '').replaceAll('v', 'u');
+
+  /// 搜尋 [datasets]：中文欄位（繁、簡、臺灣說法）、拼音，以及 [meaningOf] 給的
+  /// 翻譯（目前翻譯語言）。中文字比拼音、翻譯優先；分數相同時短的字優先，再依教材順序。
   /// [preferred]（例如：在免費範圍內）為 true 的排在同分的前面。
   static List<WordSearchHit> search(
     List<WordDataset> datasets,
@@ -94,18 +110,31 @@ class WordSearch {
   }) {
     final q = normalize(query);
     if (q.isEmpty) return const [];
+    final compact = compactPinyin(query);
+    final py = _latin.hasMatch(compact) ? compact : null;
     final hits = <WordSearchHit>[];
     final seenWords = <String>{};
     for (var d = 0; d < datasets.length; d++) {
       final ds = datasets[d];
       for (var i = 0; i < ds.items.length; i++) {
         final item = ds.items[i];
-        final w = normalize(item.word);
-        final ws = _score(w, q, segments: false);
-        final ms = ws == null
-            ? _score(normalize(meaningOf(ds, item)), q, segments: true)
-            : null;
-        final score = ws ?? (ms == null ? null : ms + 3);
+        int? ws;
+        final keys = _keys[item] ??= _WordKeys(item);
+        for (final form in keys.forms) {
+          final s = _score(form, q, segments: false);
+          if (s != null && (ws == null || s < ws)) ws = s;
+        }
+        int? other;
+        if (ws == null) {
+          other = _score(normalize(meaningOf(ds, item)), q, segments: true);
+          if (py != null) {
+            for (final p in keys.pinyins) {
+              final s = _score(p, py, segments: false);
+              if (s != null && (other == null || s < other)) other = s;
+            }
+          }
+        }
+        final score = ws ?? (other == null ? null : other + 3);
         if (score == null) continue;
         final pref = preferred == null || preferred(ds, i);
         hits.add(WordSearchHit(ds, i, score, pref ? d : d + 1000));
@@ -119,15 +148,32 @@ class WordSearch {
       if (l != 0) return l;
       return o != 0 ? o : a.index.compareTo(b.index);
     });
-    // 同一個英文字出現在多份教材時只留第一筆（排序最前的）。
+    // 同一個字（字形與讀音都相同）出現在多份教材時只留第一筆（排序最前的）；
+    // 同形異音字（長 cháng／zhǎng）分開列。
     final out = <WordSearchHit>[];
     for (final h in hits) {
-      if (!seenWords.add(normalize(h.item.word))) continue;
+      if (!seenWords.add('${normalize(h.item.word)}|${h.item.pinyin}')) {
+        continue;
+      }
       out.add(h);
       if (out.length >= limit) break;
     }
     return out;
   }
+}
+
+class _WordKeys {
+  final Set<String> forms;
+  final Set<String> pinyins;
+  _WordKeys(WordItem item)
+      : forms = {
+          for (final f in [item.hant, item.hans, item.twWord ?? ''])
+            WordSearch.normalize(f)
+        },
+        pinyins = {
+          for (final p in [item.pinyin, item.pinyinTw ?? ''])
+            WordSearch.compactPinyin(p)
+        };
 }
 
 class WordSearchHit {

@@ -381,5 +381,6 @@
   "simplifiedLabel": "Chữ giản thể (tắt = phồn thể)",
   "showPinyinLabel": "Hiện pinyin",
   "lcLabEnglishName": "Học Từ Vựng Tiếng Anh Qua Nghe",
-  "lcLabEnglishDesc": "Học tiếng Anh qua nghe: từ vựng và cụm từ cốt lõi đọc nền"
+  "lcLabEnglishDesc": "Học tiếng Anh qua nghe: từ vựng và cụm từ cốt lõi đọc nền",
+  "shareUsageLabel": "Chia sẻ thống kê sử dụng ẩn danh và báo cáo sự cố"
 }

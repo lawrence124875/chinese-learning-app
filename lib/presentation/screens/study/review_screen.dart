@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../domain/models/chinese_script.dart';
 import '../../../domain/models/word_item.dart';
 import '../../../domain/services/free_tier.dart';
 import '../../../domain/services/spaced_review.dart';
@@ -246,6 +247,15 @@ class _SmartReviewScreenState extends State<SmartReviewScreen> {
                     ],
                   ),
                   const SizedBox(height: 12),
+                  // 拼音等於答案的一部分，按「顯示答案」後才出現。
+                  if (_revealed)
+                    if (ChineseScript.pinyinOrNull(item.pinyin) case final p?)
+                      Text(p,
+                          key: const Key('review_pinyin'),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              fontSize: 20,
+                              color: Theme.of(context).colorScheme.primary)),
                   if (_revealed && meaning.isNotEmpty)
                     Text(meaning,
                         textAlign: TextAlign.center,
