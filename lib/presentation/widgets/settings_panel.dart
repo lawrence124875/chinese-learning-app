@@ -8,6 +8,7 @@ import 'lc_lab_apps_section.dart';
 import '../../practical_english/practical_english_release.dart';
 import '../../data/sources/word_widget_service.dart';
 import '../../data/sources/analytics_service.dart';
+import '../../data/sources/usage_consent.dart';
 
 /// 可收合的播放設定面板。
 /// 預設收合、記住上次展開狀態、收合時顯示目前設定摘要。
@@ -200,14 +201,18 @@ class SettingsPanel extends StatelessWidget {
                   .updateSettings(settings.copyWith(appearance: v.first)),
             ),
           ),
-          SwitchListTile(
-            key: const Key('settings_share_usage'),
-            title: Text(l.shareUsageLabel),
-            value: settings.shareUsage,
-            onChanged: (v) {
-              appState.updateSettings(settings.copyWith(shareUsage: v));
-              AnalyticsService.setSharing(v);
-            },
+          // 歐洲等地區預設關，打開才算同意；其他地區預設開。
+          ValueListenableBuilder<bool>(
+            valueListenable: UsageConsent.regionDefault,
+            builder: (context, regionDefault, _) => SwitchListTile(
+              key: const Key('settings_share_usage'),
+              title: Text(l.shareUsageLabel),
+              value: settings.shareUsage ?? regionDefault,
+              onChanged: (v) {
+                appState.updateSettings(settings.copyWith(shareUsage: v));
+                AnalyticsService.setSharing(v);
+              },
+            ),
           ),
           const LcLabAppsSection(),
           const SizedBox(height: 12),

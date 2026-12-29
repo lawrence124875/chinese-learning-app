@@ -44,7 +44,8 @@ class PlaybackSettings {
   final bool widgetHideMeaning; // v39：桌面小工具先藏翻譯，點一下才顯示（預設關）
   final bool simplified; // 中文版：顯示簡體（預設）／繁體
   final bool showPinyin; // 中文版：顯示拼音（預設開）
-  final bool shareUsage; // 分享匿名使用統計與當機報告（預設開，比照謙卦／塔羅／奇門）
+  /// 分享匿名使用統計與當機報告：null＝使用者沒選過，依地區決定（見 UsageConsent）。
+  final bool? shareUsage;
 
   const PlaybackSettings({
     this.scopeMode = ScopeMode.allRandom,
@@ -64,7 +65,7 @@ class PlaybackSettings {
     this.widgetHideMeaning = false,
     this.simplified = true,
     this.showPinyin = true,
-    this.shareUsage = true,
+    this.shareUsage,
   });
 
   PlaybackSettings copyWith({
@@ -156,7 +157,7 @@ class PlaybackSettings {
       widgetHideMeaning: json['widgetHideMeaning'] as bool? ?? false,
       simplified: json['simplified'] as bool? ?? true,
       showPinyin: json['showPinyin'] as bool? ?? true,
-      shareUsage: json['shareUsage'] as bool? ?? true,
+      shareUsage: json['shareUsage'] as bool?,
     );
   }
 

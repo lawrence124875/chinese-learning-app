@@ -156,6 +156,10 @@ jobs:
           ads=測試; "$bt/aapt2" dump xmltree --file AndroidManifest.xml "$apk" | grep -q "ca-app-pub-3940256099942544" || ads=正式
           mkdir -p /tmp/x && unzip -qo "$apk" 'lib/arm64-v8a/libapp.so' -d /tmp/x
           units=0; for u in "$U1" "$U2" "$U3" "$U4"; do if [ -n "$u" ] && grep -qa "$u" /tmp/x/lib/arm64-v8a/libapp.so; then units=$((units+1)); fi; done
+          # 統計與當機報告必須預設關（歐洲同意後才開始），少了就不讓版本發佈
+          for k in firebase_analytics_collection_enabled firebase_crashlytics_collection_enabled; do
+            "$bt/aapt2" dump xmltree --file AndroidManifest.xml "$apk" | grep -A2 "$k" | grep -q '=false' || { echo "::error::Manifest 的 $k 不是 false"; exit 1; }
+          done
           fb=沒有; "$bt/aapt2" dump resources "$apk" | grep -q "string/google_app_id" && fb=有
           rc=沒有金鑰（買不了訂閱）; [ "$HAS_RC" = "true" ] && rc=有金鑰
           echo "::notice title=設定::AdMob App ID ${ads}；正式廣告單元 ${units}/4；Firebase ${fb}；RevenueCat ${rc}"
