@@ -1,5 +1,8 @@
 name: Build Android
 
+# 中文版 2026-12 改版：比照英文版「智慧聽覺巡航」的建置步驟（背景朗讀、通知、小工具、
+# Firebase／AdMob／RevenueCat 皆可選），內容從私人 repo chinese-app-builds 取得。
+# 沒有上傳金鑰時用 debug 簽署（測試用，不能上架）。
 on:
   push:
     branches: [main]
@@ -7,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       build_aab:
-        description: '也建上架用 AAB（Lawrence 決定：16 語釋義全部完成後才建）'
+        description: '也建上架用 AAB（Lawrence 決定：上架前才建）'
         type: boolean
         default: false
 
@@ -18,9 +21,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       HAS_TOKEN: ${{ secrets.BUILDS_REPO_TOKEN != '' }}
+      HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v5
 
@@ -36,7 +40,7 @@ jobs:
           flutter create --platforms=android --project-name=chineseaudio --org com.lclab .
           rm -f test/widget_test.dart
 
-      # App 內容（詞表、14 語釋義）在私人 repo chinese-app-builds 的 app/，不進公開 repo
+      # App 內容（詞表、14 語釋義、例句）在私人 repo chinese-app-builds 的 app/，不進公開 repo
       - name: 取得 App 內容
         if: ${{ env.HAS_TOKEN == 'true' }}
         uses: actions/checkout@v5
@@ -46,30 +50,87 @@ jobs:
           path: _content
           sparse-checkout: app
 
-      - name: 複製 App 內容
+      - name: 複製 App 內容（含例句 pe_core.json）
         run: bash scripts/fetch_content.sh
 
-      - name: 套用 Android 設定（名稱、背景播放、簽署）
+      - name: App 圖示
+        run: bash scripts/patch_android_icons.sh
+
+      - name: App 名稱（16 語）
+        run: bash scripts/patch_android_label.sh
+
+      - name: AndroidManifest（背景播放、通知、AdMob、桌面小工具）
+        env:
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+        run: bash scripts/patch_android_manifest.sh
+
+      - name: MainActivity（audio_service）
+        run: bash scripts/patch_main_activity.sh
+
+      - name: compileSdk
+        run: bash scripts/patch_compile_sdk.sh
+
+      - name: Firebase（有 Secret 才設定）
+        env:
+          FIREBASE_GOOGLE_SERVICES_JSON: ${{ secrets.FIREBASE_GOOGLE_SERVICES_JSON }}
+        run: bash scripts/patch_firebase.sh
+
+      - name: ProGuard（R8 相容）
+        run: bash scripts/patch_firebase_proguard.sh
+
+      - run: flutter pub get
+
+      - name: file_picker compileSdk
+        run: bash scripts/patch_file_picker_sdk.sh
+
+      - name: 簽署（有上傳金鑰才用，否則 debug）
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: bash scripts/patch_android.sh
+        run: |
+          if [ "$HAS_KEY" = "true" ]; then bash scripts/patch_signing_config.sh; echo "SIGNING=upload" >> "$GITHUB_ENV"
+          else echo "SIGNING=debug" >> "$GITHUB_ENV"; fi
 
-      - run: flutter pub get
-
-      - name: 建置 APK（release）
+      - name: 建置 APK（一般版＋全解鎖測試版）
+        env:
+          REVENUECAT_API_KEY: ${{ secrets.REVENUECAT_ANDROID_API_KEY }}
+          ADMOB_REWARDED_AD_UNIT_ID: ${{ secrets.ADMOB_REWARDED_AD_UNIT_ID }}
+          ADMOB_INTERSTITIAL_AD_UNIT_ID: ${{ secrets.ADMOB_INTERSTITIAL_AD_UNIT_ID }}
+          ADMOB_BANNER_AD_UNIT_ID: ${{ secrets.ADMOB_BANNER_AD_UNIT_ID }}
+          ADMOB_APP_OPEN_AD_UNIT_ID: ${{ secrets.ADMOB_APP_OPEN_AD_UNIT_ID }}
         run: |
           set +e
-          flutter build apk --release --build-number=${{ github.run_number }} > /tmp/build.log 2>&1; s=$?
+          defs="--dart-define=REVENUECAT_API_KEY=$REVENUECAT_API_KEY --dart-define=ADMOB_REWARDED_AD_UNIT_ID=$ADMOB_REWARDED_AD_UNIT_ID --dart-define=ADMOB_INTERSTITIAL_AD_UNIT_ID=$ADMOB_INTERSTITIAL_AD_UNIT_ID --dart-define=ADMOB_BANNER_AD_UNIT_ID=$ADMOB_BANNER_AD_UNIT_ID --dart-define=ADMOB_APP_OPEN_AD_UNIT_ID=$ADMOB_APP_OPEN_AD_UNIT_ID"
+          flutter build apk --release --build-number=${{ github.run_number }} $defs --dart-define=FORCE_PREMIUM=true > /tmp/build.log 2>&1; s=$?
+          if [ $s -eq 0 ]; then
+            cp build/app/outputs/flutter-apk/app-release.apk /tmp/unlocked.apk
+            flutter build apk --release --build-number=${{ github.run_number }} $defs >> /tmp/build.log 2>&1; s=$?
+          fi
           tail -n 30 /tmp/build.log
           [ $s -ne 0 ] && grep -E "\.dart:[0-9]+|Error:|error:|FAILURE|What went wrong" /tmp/build.log | head -30 | while IFS= read -r l; do echo "::error::$l"; done
           exit $s
 
       - name: 建置 AAB（release）
         if: ${{ inputs.build_aab }}
-        run: flutter build appbundle --release --build-number=${{ github.run_number }}
+        env:
+          REVENUECAT_API_KEY: ${{ secrets.REVENUECAT_ANDROID_API_KEY }}
+          ADMOB_REWARDED_AD_UNIT_ID: ${{ secrets.ADMOB_REWARDED_AD_UNIT_ID }}
+          ADMOB_INTERSTITIAL_AD_UNIT_ID: ${{ secrets.ADMOB_INTERSTITIAL_AD_UNIT_ID }}
+          ADMOB_BANNER_AD_UNIT_ID: ${{ secrets.ADMOB_BANNER_AD_UNIT_ID }}
+          ADMOB_APP_OPEN_AD_UNIT_ID: ${{ secrets.ADMOB_APP_OPEN_AD_UNIT_ID }}
+        run: |
+          flutter build appbundle --release --build-number=${{ github.run_number }} \
+            --dart-define=REVENUECAT_API_KEY=$REVENUECAT_API_KEY \
+            --dart-define=ADMOB_REWARDED_AD_UNIT_ID=$ADMOB_REWARDED_AD_UNIT_ID \
+            --dart-define=ADMOB_INTERSTITIAL_AD_UNIT_ID=$ADMOB_INTERSTITIAL_AD_UNIT_ID \
+            --dart-define=ADMOB_BANNER_AD_UNIT_ID=$ADMOB_BANNER_AD_UNIT_ID \
+            --dart-define=ADMOB_APP_OPEN_AD_UNIT_ID=$ADMOB_APP_OPEN_AD_UNIT_ID
+
+      - name: 權限報告（只寫 summary）
+        continue-on-error: true
+        run: bash scripts/permission_report.sh
 
       - name: 大小摘要
         if: ${{ always() }}
@@ -84,14 +145,15 @@ jobs:
           set -euo pipefail
           ver=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
           n=${{ github.run_number }}
-          files=("chinese_${ver}_run${n}.apk")
+          files=("chinese_${ver}_run${n}.apk" "chinese_${ver}_run${n}_unlocked.apk")
           cp build/app/outputs/flutter-apk/app-release.apk "${files[0]}"
+          cp /tmp/unlocked.apk "${files[1]}"
           if [ -f build/app/outputs/bundle/release/app-release.aab ]; then
             cp build/app/outputs/bundle/release/app-release.aab "chinese_${ver}_run${n}_play.aab"; files+=("chinese_${ver}_run${n}_play.aab")
           fi
           gh release create "android-run${n}" "${files[@]}" --repo lawrence124875/chinese-app-builds \
             --title "中文背景朗讀 Android ${ver}（run ${n}）" \
-            --notes "commit ${{ github.sha }}；簽署：${SIGNING}（debug＝測試用，不能上架）"
+            --notes "commit ${{ github.sha }}；簽署：${SIGNING}（debug＝測試用，不能上架）。_unlocked＝全解鎖測試版（FORCE_PREMIUM），一般版＝照免費／訂閱規則。兩個同套件名，一次只能裝一個。"
           echo "::notice title=Release::chinese-app-builds android-run${n}"
 
       - name: 沒有權杖時提醒

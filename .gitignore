@@ -6,8 +6,8 @@ build/
 *.iml
 .idea/
 .vscode/
-android/
-ios/
+/android/
+/ios/
 *.jks
 *.keystore
 key.properties
