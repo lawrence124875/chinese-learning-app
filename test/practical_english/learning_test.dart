@@ -622,7 +622,7 @@ void main() {
       await settleIo(tester);
       Navigator.of(tester.element(find.text('只念中文'))).pop();
       await tester.pumpAndSettle();
-      expect(find.text('只念英文・讀 3 次・間隔 2 秒'), findsOneWidget);
+      expect(find.text('只念中文・讀 3 次・間隔 2 秒'), findsOneWidget);
 
       await finish(tester, s);
     });
