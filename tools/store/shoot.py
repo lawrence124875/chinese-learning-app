@@ -46,7 +46,7 @@ def ui_ready():
     sh('settings put global sysui_demo_allowed 1')
     for k in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'):
         sh(f'settings put global {k} 0')
-    sh('locksettings set-disabled false'); sh('svc wifi disable; svc data disable; cmd connectivity airplane-mode enable')
+    sh('locksettings set-disabled false'); sh('svc wifi disable; svc data disable; dumpsys battery unplug; dumpsys battery set level 100')
     sh('input keyevent 224; wm dismiss-keyguard')
 
 
@@ -178,10 +178,10 @@ def run(lang):
             if any(L['playShortPause'] == n[0].strip() for n in nodes()) and len([n for n in nodes() if re.search(r'[\u4e00-\u9fff]{3}.*[。？！]', n[0])]) > 0: break
             time.sleep(.5)
         shot(d, 'playing')
+        sh('date $(date +%m%d)0941$(date +%Y)')
         sh('input keyevent 223'); time.sleep(2); sh('input keyevent 224'); time.sleep(2.5); demo(); time.sleep(1)
-        shot(d, 'lock'); print('playback', sh('dumpsys media_session | grep -E "state=PlaybackState|description=" | head -4'))
-        print('voices', sh('settings get secure tts_default_synth; pm list packages | grep -i tts'))
-        sh('wm dismiss-keyguard'); sh('cmd statusbar expand-notifications'); time.sleep(1.5); shot(d, 'shade'); sh('cmd statusbar collapse'); sh(f'am force-stop {PKG}')
+        shot(d, 'lock')
+        sh('wm dismiss-keyguard'); sh(f'am force-stop {PKG}')
 
     for n, f in (('home', home), ('levels', levels), ('sentences', sentences), ('review', review),
                  ('quiz', quiz), ('stats', stats), ('dark', dark), ('lock', lock)):
@@ -191,6 +191,7 @@ def run(lang):
 
 
 adb('root'); time.sleep(3); wait_boot(); ui_ready()
+sh('settings put global auto_time 0; settings put global auto_time_zone 0; setprop persist.sys.timezone Asia/Taipei')
 sh(f'wm size {SIZE[0]}x{SIZE[1]}; wm density 420')
 adb('install', '-r', '-g', apk, check=True)
 sh(f'pm grant {PKG} android.permission.POST_NOTIFICATIONS')
