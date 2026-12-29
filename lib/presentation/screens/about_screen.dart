@@ -11,9 +11,9 @@ class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
   static const privacyPolicyUrl =
-      'https://lawrence124875.github.io/english-learning-app/';
+      'https://lawrence124875.github.io/chinese-learning-app/';
   static const termsOfServiceUrl =
-      'https://lawrence124875.github.io/english-learning-app/terms.html';
+      'https://lawrence124875.github.io/terms/chinese-learning-app/';
 
   static Future<void> _open(String url) async {
     final uri = Uri.parse(url);
