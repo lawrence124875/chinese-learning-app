@@ -1,0 +1,52 @@
+name: Store screenshots
+
+# Play 商店截圖：模擬器裝私人 repo 最新的 _unlocked APK 拍真實畫面，原始圖打包到私人 repo Release「store-raw」。
+# 公開 repo 不留 APK、圖片（不用 artifact、快取；記錄檔只有張數）。
+on:
+  workflow_dispatch:
+    inputs:
+      langs:
+        description: '只拍這些語言（逗號分隔）；空白＝16 語'
+        default: ''
+  push:
+    branches: [claude/store-shots]
+    paths: ['tools/store/**', '.github/workflows/store_screenshots.yml']
+
+jobs:
+  shoot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      GH_TOKEN: ${{ secrets.BUILDS_REPO_TOKEN }}
+      BUILDS: lawrence124875/chinese-app-builds
+    steps:
+      - uses: actions/checkout@v5
+      - name: 下載最新測試版 APK（只在 runner 暫存）
+        run: |
+          set -euo pipefail
+          tag=$(gh api "repos/$BUILDS/releases?per_page=30" -q '.[].tag_name' | grep -E '^android-run[0-9]+$' | sort -V | tail -1)
+          mkdir -p "$RUNNER_TEMP/apk"
+          gh release download "$tag" --repo "$BUILDS" --pattern '*_unlocked.apk' --dir "$RUNNER_TEMP/apk"
+          mv "$RUNNER_TEMP"/apk/*.apk "$RUNNER_TEMP/apk/app.apk"
+          echo "::notice title=App 版本::$tag"
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - name: 模擬器拍攝
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 tools/store/shoot.py "$RUNNER_TEMP/apk/app.apk" "$RUNNER_TEMP/shots" "${{ inputs.langs || vars.STORE_LANGS || 'en,zh-Hant,ar' }}"
+      - name: 打包到私人 repo
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/shots"; zip -qr ../store-raw.zip .
+          gh release view store-raw --repo "$BUILDS" >/dev/null 2>&1 || gh release create store-raw --repo "$BUILDS" --prerelease --latest=false --title '商店截圖原始檔' --notes '由 chinese-learning-app 的 Store screenshots 產生'
+          gh release upload store-raw ../store-raw.zip --repo "$BUILDS" --clobber
