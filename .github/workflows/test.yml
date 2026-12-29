@@ -30,4 +30,7 @@ jobs:
           flutter test --reporter expanded > /tmp/t.log 2>&1; s=$?
           cat /tmp/t.log
           echo "::notice title=測試::$(sed 's/\x1b\[[0-9;]*m//g' /tmp/t.log | grep -E 'All tests|Some tests' | tail -1)"
+          # 失敗的測試名稱＋前幾行原因轉成 annotation（容器讀不到日誌下載網址）
+          sed 's/\x1b\[[0-9;]*m//g' /tmp/t.log | grep -E '\[E\]$' | sed 's/^[0-9:]* +[0-9]* -[0-9]*: //' | sort -u | head -40 | while IFS= read -r l; do echo "::error title=失敗::$l"; done
+          sed 's/\x1b\[[0-9;]*m//g' /tmp/t.log | grep -E '^\s+(Expected|Actual|Which):|Error:|Exception' | head -40 | while IFS= read -r l; do echo "::warning title=原因::$l"; done
           exit $s
