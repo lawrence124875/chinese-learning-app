@@ -195,6 +195,6 @@ sh('settings put global auto_time 0; settings put global auto_time_zone 0; setpr
 sh(f'wm size {SIZE[0]}x{SIZE[1]}; wm density 420')
 adb('install', '-r', '-g', apk, check=True)
 sh(f'pm grant {PKG} android.permission.POST_NOTIFICATIONS')
-errs = [e for l in want for e in run(l)]
+errs = [e for l in want if l in LANGS for e in run(l)]
 for e in errs[:10]: print(f'::warning title=截圖::{e[:600]}')
 print(f'::notice title=截圖::{len(want)} 語，失敗 {len(errs)}')

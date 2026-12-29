@@ -15,7 +15,7 @@ on:
 
 jobs:
   shoot:
-    if: ${{ inputs.compose_only != true && !contains(github.event.head_commit.message, '[compose]') }}
+    if: ${{ inputs.compose_only != true && !contains(github.event.head_commit.message, '[compose]') && !contains(github.event.head_commit.message, '[video]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -59,7 +59,7 @@ jobs:
 
   compose:
     needs: shoot
-    if: ${{ !cancelled() && needs.shoot.result != 'failure' }}
+    if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[video]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -83,3 +83,29 @@ jobs:
           echo "::notice title=合成::$(find "$RUNNER_TEMP/final" -name '*.png' | wc -l) 張"
           cd "$RUNNER_TEMP/final"; zip -qr ../store-final.zip .
           gh release upload store-raw ../store-final.zip --repo "$BUILDS" --clobber
+
+  # 前景服務權限聲明要附的示範影片（commit 訊息含 [video] 才錄）→ 私人 repo Release
+  video:
+    if: ${{ contains(github.event.head_commit.message, '[video]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ secrets.BUILDS_REPO_TOKEN }}
+      BUILDS: lawrence124875/chinese-app-builds
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          set -euo pipefail
+          tag=$(gh api "repos/$BUILDS/releases?per_page=30" -q '.[].tag_name' | grep -E '^android-run[0-9]+$' | sort -V | tail -1)
+          mkdir -p "$RUNNER_TEMP/apk"; gh release download "$tag" --repo "$BUILDS" --pattern '*_unlocked.apk' --dir "$RUNNER_TEMP/apk"; mv "$RUNNER_TEMP"/apk/*.apk "$RUNNER_TEMP/apk/app.apk"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 tools/store/demo_video.py "$RUNNER_TEMP/apk/app.apk" "$RUNNER_TEMP/v"
+      - run: gh release upload store-raw "$RUNNER_TEMP/v/demo.mp4" --repo "$BUILDS" --clobber
