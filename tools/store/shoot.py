@@ -97,6 +97,10 @@ def seed(simplified, dark=False, step=90, example=True):
 
 
 def launch():
+    for _ in range(5):  # 有些語言重啟後鎖屏還在，先確定解開
+        sh('input keyevent 224; wm dismiss-keyguard'); time.sleep(1)
+        if 'mDreamingLockscreen=true' not in sh('dumpsys window | grep mDreamingLockscreen'): break
+        sh('input swipe 540 1700 540 300 200'); time.sleep(1)
     sh(f'am start -W -n {PKG}/.MainActivity'); time.sleep(3); demo()
 
 

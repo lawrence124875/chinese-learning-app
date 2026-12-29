@@ -21,7 +21,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        langs: ['en,zh-Hant,zh-Hans,ja', 'ko,vi,id,th', 'es,pt-BR,fr,it', 'ar,de,tr,pl']
+        # commit 訊息含 [it] 時只補拍義大利文；一般情況 16 語分 4 台
+        langs: ${{ fromJSON(contains(github.event.head_commit.message, '[it]') && '["it"]' || '["en,zh-Hant,zh-Hans,ja","ko,vi,id,th","es,pt-BR,fr,it","ar,de,tr,pl"]') }}
     env:
       GH_TOKEN: ${{ secrets.BUILDS_REPO_TOKEN }}
       BUILDS: lawrence124875/chinese-app-builds
@@ -53,7 +54,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
-          cd "$RUNNER_TEMP/shots"; n=${{ strategy.job-index }}; zip -qr ../store-raw-$n.zip .
+          cd "$RUNNER_TEMP/shots"; n=$(echo '${{ matrix.langs }}' | tr , -); zip -qr ../store-raw-$n.zip .
           gh release view store-raw --repo "$BUILDS" >/dev/null 2>&1 || gh release create store-raw --repo "$BUILDS" --prerelease --latest=false --title '商店截圖原始檔' --notes '由 chinese-learning-app 的 Store screenshots 產生'
           gh release upload store-raw ../store-raw-$n.zip --repo "$BUILDS" --clobber
 
@@ -73,7 +74,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/store" "$RUNNER_TEMP/raw"
           for f in listing.json captions.json icon_fg.png; do gh api -H 'Accept: application/vnd.github.raw' "repos/$BUILDS/contents/store/$f" > "$RUNNER_TEMP/store/$f"; done
           gh release download store-raw --repo "$BUILDS" --pattern 'store-raw-*.zip' --dir "$RUNNER_TEMP"
-          for z in "$RUNNER_TEMP"/store-raw-*.zip; do unzip -qo "$z" -d "$RUNNER_TEMP/raw"; done
+          for z in $(ls -tr "$RUNNER_TEMP"/store-raw-*.zip); do unzip -qo "$z" -d "$RUNNER_TEMP/raw"; done
       - name: 字型
         run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core fonts-noto-cjk fonts-noto-cjk-extra >/dev/null && fc-cache -f
       - name: 合成
