@@ -1,0 +1,799 @@
+{
+  "@@locale": "zh",
+  "appTitle": "中文背景朗讀",
+  "statsTooltip": "學習統計",
+  "moreTooltip": "更多",
+  "menuPremium": "升級 Premium",
+  "menuVoicePreview": "語音預覽",
+  "menuImport": "匯入自訂教材",
+  "menuAbout": "關於本 App / 版權聲明",
+  "wordNumberLabel": "No. {current} / {total}",
+  "@wordNumberLabel": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "cycleLabel": "第 {n} 輪學習",
+  "@cycleLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "roundProgressLabel": "本輪已聽過進度：{heard} / {total} ({percent}%)",
+  "@roundProgressLabel": {
+    "placeholders": {
+      "heard": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "playButtonStart": "開始巡航朗讀",
+  "playButtonPause": "暫停巡航朗讀",
+  "starButton": "加入不熟悉單字庫",
+  "navPrevious": "上一個",
+  "navReplay": "再讀一次",
+  "navNext": "下一個",
+  "statsTitle": "學習統計",
+  "todayLearnedLabel": "今日已學習",
+  "totalLearnedLabel": "累計已學習",
+  "unitCount": "個",
+  "datasetProgressHeader": "各教材學習進度",
+  "itemsCountLabel": "{learned} / {total} 個項目",
+  "@itemsCountLabel": {
+    "placeholders": {
+      "learned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyReminderHeader": "每日複習提醒",
+  "enableDailyReminder": "開啟每日提醒",
+  "reminderTimeLabel": "提醒時間",
+  "reminderScheduledMessage": "已排定 {time} 提醒",
+  "@reminderScheduledMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderFailedMessage": "排程失敗，請確認電池優化設定或重新開啟提醒開關",
+  "batteryOptButtonLabel": "提醒沒準時跳出？點此排除電池優化限制",
+  "batteryOptSnackbar": "請確認「省電策略」選擇「無限制」",
+  "miuiAutostartButtonLabel": "小米/Redmi 手機請另外開啟「自啟動」",
+  "miuiAutostartSnackbar": "小米手機請在清單裡找到本App並開啟自啟動（其他廠牌手機可忽略這個按鈕）",
+  "settingsTitle": "播放設定",
+  "starredCountLabel": "已標記 {n} 個項目",
+  "@starredCountLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "speakOnManualNavigateLabel": "手動切換單字時發音",
+  "showTranslationLabel": "顯示翻譯",
+  "intervalSecondsLabel": "單字間隔停頓：{seconds} 秒",
+  "@intervalSecondsLabel": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "speechRateLabel": "朗讀語速：{rate}x",
+  "@speechRateLabel": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "scopeModeLabel": "播放範圍 / 模式",
+  "scopeAllRandom": "全部清單（隨機播放）",
+  "scopeAllSequential": "全部清單（依序播放）",
+  "scopeStarredRandom": "僅不熟悉（隨機播放）",
+  "scopeStarredSequential": "僅不熟悉（依序播放）",
+  "readModeLabel": "朗讀內容模式",
+  "readModeBilingual": "雙語朗讀（原文＋翻譯）",
+  "readModeEnglishOnly": "只念原文",
+  "repeatCountLabel": "每個字重複朗讀次數",
+  "repeatOnce": "讀 1 次",
+  "repeatTwice": "讀 2 次（推薦）",
+  "repeatThrice": "讀 3 次",
+  "commonCancel": "取消",
+  "commonDelete": "刪除",
+  "voicePreviewIntro": "這裡列出手機裡可用的中文語音，點播放圖示即可試聽。正式朗讀時 App 會統一使用系統預設語音（依語言自動選擇），這裡純粹讓你先聽聽看手機裡有哪些語音。",
+  "voicePreviewNoVoices": "找不到可用的語音，請確認手機已安裝中文（普通話）語音包。",
+  "voicePreviewUnknownVoice": "未知語音",
+  "paywallPurchaseSuccess": "訂閱成功！已解鎖完整內容並移除廣告。",
+  "paywallPurchaseFailed": "購買未完成，請稍後再試一次。",
+  "paywallPurchasePending": "付款處理中，完成後會自動開通 Premium。",
+  "paywallRestoreSuccess": "已恢復 Premium 訂閱！",
+  "paywallRestoreNotFound": "找不到可恢復的購買紀錄。",
+  "paywallAlreadyPremium": "您已經是 Premium 訂閱戶 🎉",
+  "paywallHeadline": "解鎖完整學習內容",
+  "paywallBenefitAllContent": "TBCL 全部 7 級，100% 完整開放",
+  "paywallBenefitNoAds": "完全移除廣告",
+  "paywallBenefitBackground": "背景播放、鎖屏顯示",
+  "paywallRestoreButton": "恢復先前購買",
+  "paywallNoPackages": "目前沒有可用的訂閱方案，請稍後再試。",
+  "paywallPlanMonthly": "月繳方案",
+  "paywallPlanAnnual": "年繳方案",
+  "paywallTermsNote": "訂閱會自動續訂，可隨時在 Google Play「付款和訂閱」中取消。取消後，Premium 功能可繼續使用到本期結束，之後自動改回免費版。",
+  "paywallManageSubscription": "管理 / 取消訂閱",
+  "unlockRewardSnackbar": "已多解鎖 20 個項目！",
+  "unlockFreeProgress": "免費版已解鎖 {unlocked} / {total} 個項目",
+  "@unlockFreeProgress": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "unlockAdLoading": "廣告準備中…",
+  "unlockWatchAd": "看廣告 +20",
+  "importIntro": "可以匯入自己準備的單字、片語或常用例句（例如自己書上的內容），匯入後會跟內建教材一樣可以切換朗讀。",
+  "importFreeLimitNote": "免費版可以聽自己匯入教材的前 1/3，升級 Premium 即可聽全部內容。",
+  "importFormatTitle": "匯入格式（CSV，含表頭）",
+  "importSampleApple": "蘋果",
+  "importSampleGiveUp": "放棄",
+  "importSampleHowAreYou": "你今天過得怎麼樣？",
+  "importFormatHint": "第一欄放要學的原文（任何語言的詞語、片語、整句都可以），第二欄放對應翻譯，存成 CSV 檔即可匯入。上方範例以中文為例，請在下方選擇第一欄與翻譯欄的語言。",
+  "importGetTemplate": "取得範本檔案",
+  "importTemplateSaved": "範本已存到暫存資料夾：{path}",
+  "@importTemplateSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "importNameLabel": "這份教材的名稱",
+  "importNameHint": "例如：多益核心例句",
+  "importNameRequired": "請先幫這份教材取個名字",
+  "importTranslationLangLabel": "翻譯欄位是什麼語言？",
+  "importLangZh": "中文",
+  "importLangJa": "日文",
+  "importLangKo": "韓文",
+  "importLangVi": "越南文",
+  "importLangEn": "英文",
+  "importButton": "選擇 CSV 檔並匯入",
+  "importingInProgress": "匯入中…",
+  "importDone": "匯入完成！共 {count} 筆",
+  "@importDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDoneWithSkipped": "匯入完成！共 {count} 筆（略過 {skipped} 筆空白列）",
+  "@importDoneWithSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "importFailedWithReason": "匯入失敗：{reason}",
+  "@importFailedWithReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "importFailedGeneric": "匯入失敗，請確認檔案格式是否正確",
+  "importErrorEncoding": "檔案編碼不是 UTF-8，無法讀取。請用 Excel「另存新檔」時選擇「CSV UTF-8（逗號分隔）」格式，或用純文字編輯器另存成 UTF-8 編碼。",
+  "importErrorParse": "CSV 格式解析失敗，請確認是否為標準逗號分隔格式。",
+  "importErrorEmpty": "檔案是空的，請確認內容格式正確。",
+  "importErrorNoRows": "沒有解析到任何有效的資料列，請確認格式是否正確。",
+  "importDeleteTitle": "刪除自訂教材",
+  "importDeleteConfirm": "確定要刪除「{name}」嗎？這個動作無法復原。",
+  "@importDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importedListHeader": "已匯入的自訂教材",
+  "importItemCount": "{n} 個項目",
+  "@importItemCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "aboutFeedbackButton": "意見回饋 / 回報問題",
+  "aboutAttributionIntro": "本 App 的詞彙資料取自以下公開來源，特此致謝並標明出處：",
+  "aboutNgslTitle": "NGSL 2809（核心單字）",
+  "aboutSpokenTitle": "NGSL-Spoken 720（口語常用字）",
+  "aboutPhaveTitle": "PhaVE List（片語動詞）",
+  "aboutPhraseTitle": "PHRASE List（高頻語塊）",
+  "aboutLicenseCcBySa": "採用創用CC「姓名標示-相同方式分享 4.0 國際授權條款」（CC BY-SA 4.0）。",
+  "aboutLicenseCcBy": "採用創用CC「姓名標示 4.0 國際授權條款」（CC BY 4.0）。",
+  "aboutPhraseRights": "版權歸原作者所有，本 App 依授權範圍使用於教學用途。",
+  "aboutSourceLabel": "原作品：{name}",
+  "@aboutSourceLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutLicenseLabel": "授權條款：{name}",
+  "@aboutLicenseLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutTtsNote": "朗讀語音由裝置系統內建文字轉語音引擎提供。",
+  "aboutPrivacyPolicy": "隱私權政策",
+  "aboutTermsOfService": "服務條款",
+  "feedbackTitle": "意見回饋",
+  "feedbackCategoryLabel": "類型",
+  "feedbackCategoryBug": "回報問題",
+  "feedbackCategorySuggestion": "功能建議",
+  "feedbackCategoryOther": "其他",
+  "feedbackMessageLabel": "內容",
+  "feedbackMessageHint": "告訴我們你遇到的問題，或希望增加什麼功能…",
+  "feedbackEmailLabel": "聯絡信箱（選填）",
+  "feedbackEmailHint": "想收到回覆的話可以留信箱",
+  "feedbackSubmit": "送出回饋",
+  "feedbackEmpty": "請先填寫內容再送出",
+  "feedbackThanks": "感謝你的回饋，我們會盡快查看！",
+  "feedbackFailed": "送出失敗，請確認網路連線後再試一次",
+  "statsDescNgsl": "英語核心單字表，取自公開頻率研究，完整學會這 2,809 個字，可達到一般日常英文文本約 92% 的理解涵蓋率（資料來源：New General Service List Project）。",
+  "statsDescSpoken": "從日常口語對話中挑出的 720 個高頻詞彙，專門加強「聽」與「說」情境的反應速度，跟 NGSL 核心單字表互補，涵蓋口語裡常用、但書面文字裡較少出現的用詞。",
+  "statsDescPhrase": "506 個英語母語人士真正常用的固定搭配與語塊（例如 \"in order to\"、\"as well as\"），不是單字而是「一整組一起記」的片語，能幫助說出更自然道地的英文。",
+  "statsDescPhave": "收錄 150 個最常用的片語動詞（例如 \"look after\"、\"give up\"），這類「動詞+介詞」組合是英語學習者公認最難掌握的一塊，集中複習這 150 個能涵蓋大部分日常會遇到的片語動詞。",
+  "summaryReadBilingual": "雙語",
+  "summaryReadEnglishOnly": "只念原文",
+  "settingsSummaryLine": "{mode}・讀{count}次・{rate}x",
+  "@settingsSummaryLine": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "notifChannelName": "複習提醒",
+  "notifChannelDesc": "每日中文複習提醒",
+  "notifDailyTitle": "該複習中文囉！",
+  "notifDailyBody": "回來聽幾個單字，鞏固今天學到的內容吧",
+  "notifInactivityTitle": "好久不見 👋",
+  "notifInactivityBody": "已經好幾天沒複習了，回來聽幾個單字，別讓記憶生疏了",
+  "audioChannelName": "中文學習朗讀",
+  "importLangId": "印尼文",
+  "datasetNameNgsl": "NGSL 2809 核心單字",
+  "datasetShortNgsl": "NGSL 2809字",
+  "datasetNameSpoken": "NGSL 口語 720 字",
+  "datasetShortSpoken": "口語 720字",
+  "datasetNamePhrase": "PHRASE List 高頻語塊 (506)",
+  "datasetShortPhrase": "高頻語塊 506",
+  "datasetNamePhave": "PhaVE List 片語動詞 (150)",
+  "datasetShortPhave": "片語動詞 150",
+  "updateDownloadedMessage": "新版本已下載完成",
+  "updateRestartButton": "重新啟動",
+  "importLangEs": "西班牙文",
+  "importLangPt": "葡萄牙文",
+  "menuIntro": "功能介紹",
+  "introSkip": "略過",
+  "introNext": "下一步",
+  "introStart": "開始學習",
+  "introTitle1": "中文分級學，一級一級來",
+  "introBody1": "7 個等級的日常華語詞彙，從入門的 400 詞到進階詞彙。從第 1 級開始，把時間花在真正用得到的詞上。",
+  "introTitle2": "特別寫給這樣的你",
+  "introBody2": "以前學過中文卻沒能堅持下去？記性不如從前？日常生活中沒有中文環境？這套方法就是為你設計的，幫你重新找回信心。",
+  "introTitle3": "背景朗讀，零碎時間變學習時間",
+  "introBody3": "通勤、散步、做家事、運動時都能聽。鎖定螢幕或切換到其他 App，朗讀都會繼續，不用一直盯著螢幕。",
+  "introTitle4": "雙語朗讀＋不熟悉單字庫",
+  "introBody4": "先念中文、再念意思，不看螢幕也聽得懂。不熟的詞按星號標記，用「僅不熟悉」模式反覆聽，直到真正記住。",
+  "introTitle5": "匯入自己的教材，16 種語言都能聽",
+  "introBody5": "課本詞彙、工作常用語、考試範圍，存成 CSV 檔就能匯入，一樣背景朗讀、標記不熟悉。不只中文——16 種語言都能朗讀，翻譯也能選你熟悉的語言。",
+  "introTitle6": "四大學術教材，免費開始",
+  "introBody6": "TBCL 第 1–7 級（13,290 詞），附拼音、簡體或繁體字，以及 14 種語言的詞義。每一級都有免費內容，先試用再決定。",
+  "introTitle7": "例句：在語境中學詞彙",
+  "introBody7": "簡短的日常例句，大多由詞表中的詞組成，每句附拼音與翻譯。可以一句接一句朗讀，關螢幕也能聽。你標記為不熟悉的詞會自動同步，含這些詞的例句排在最前面。",
+  "@introTitle7": {
+    "description": "Onboarding page 7 (Practical English); shown only when the V2 readiness switch is on"
+  },
+  "importWordLangLabel": "第一欄是什麼語言？（決定朗讀語音）",
+  "importVoiceMissing": "手機目前沒有「{language}」的朗讀語音，會念不出來。請到手機「設定 → 文字轉語音」安裝該語言的語音包。",
+  "@importVoiceMissing": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "importVoiceUnknown": "無法確認手機是否有「{language}」的朗讀語音。如果之後念不出來，請到手機「設定 → 文字轉語音」安裝該語言的語音包。",
+  "@importVoiceUnknown": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "menuShare": "分享給朋友",
+  "shareMessage": "推薦你一個學中文的 App「中文背景朗讀」：一級一級學日常華語詞彙，拼音和意思在背景朗讀，通勤、走路、做家事時都能聽。免費下載：",
+  "@menuShare": {
+    "description": "選單：分享 App 給朋友（依測試者回饋新增，第十五版）"
+  },
+  "@shareMessage": {
+    "description": "分享文字，程式會在後面接上 Play 商店連結"
+  },
+  "menuAdPrivacy": "廣告隱私設定",
+  "@menuAdPrivacy": {
+    "description": "選單：廣告隱私設定（Google UMP 隱私選項表單，只在歐洲等需要同意的地區顯示，第十七版）"
+  },
+  "switchDatasetButton": "切換教材",
+  "unlockMoreButton": "解鎖更多",
+  "playShortStart": "開始朗讀",
+  "playShortPause": "暫停",
+  "cycleShort": "第 {n} 輪",
+  "@cycleShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "wordSizeLabel": "單字大小",
+  "wordSizeSmall": "小",
+  "wordSizeMedium": "中",
+  "wordSizeLarge": "大",
+  "appearanceLabel": "外觀",
+  "appearanceSystem": "跟隨系統",
+  "appearanceLight": "淺色",
+  "appearanceDark": "深色",
+  "notifLastHeard": "上次聽到：{word}",
+  "@notifLastHeard": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "notifStarredLeft": "還有 {count} 個不熟悉單字",
+  "@notifStarredLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifActionStart": "▶ 開始朗讀",
+  "notifActionSnooze": "稍後提醒",
+  "peTitle": "例句",
+  "peModeWeakPriority": "不熟悉優先",
+  "peModeWeakOnly": "只練不熟悉",
+  "peModeAll": "全部",
+  "peStatusUnseen": "未學習",
+  "peStatusSeen": "看過",
+  "peStatusLearning": "學習中",
+  "peStatusWeak": "不熟悉",
+  "peStatusMastered": "已學會",
+  "peEmpty": "目前還沒有可學的句子。",
+  "peEmptyWeakOnly": "沒有含不熟悉單字的句子。",
+  "peLockedCount": "還有 {count} 句需要 Premium 才能學習",
+  "@peLockedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "peCoverageTitle": "學習進度",
+  "peCoverageSentences": "可學句子 {available} / {total}",
+  "@peCoverageSentences": {
+    "placeholders": {
+      "available": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "peCoverageWords": "有例句的單字 {covered} / {total}",
+  "@peCoverageWords": {
+    "placeholders": {
+      "covered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "peCoveragePracticed": "練習過的單字",
+  "peTargetWords": "目標單字",
+  "pePlay": "播放",
+  "peMarkWeak": "標為不熟悉",
+  "peUnmarkWeak": "取消不熟悉",
+  "peIKnowIt": "我會了",
+  "peUndoMastered": "取消「我會了」",
+  "pePrevious": "上一句",
+  "peNext": "下一句",
+  "peTtsFailed": "無法朗讀，請確認手機的文字轉語音設定。",
+  "peLoadFailed": "載入失敗，請再試一次。",
+  "peRetry": "重試",
+  "peImportTitle": "匯入句子（CSV）",
+  "peImportHint": "格式（第一列為表頭）：word_id,sentence,sentence_translation；也可用 sentence_translation_ja 這類欄位放多種語言。多個單字用 | 分隔。",
+  "peImportChoose": "選擇 CSV 檔案",
+  "peImportAdded": "新增",
+  "peImportUpdated": "更新",
+  "peImportDuplicate": "重複（略過）",
+  "peImportInvalidWordId": "單字 ID 無效",
+  "peImportInvalidRow": "格式錯誤的列",
+  "peImportRowLabel": "第 {row} 列",
+  "@peImportRowLabel": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      }
+    }
+  },
+  "peImportMissingWordId": "缺少 word_id",
+  "peImportMissingSentence": "缺少句子",
+  "peImportFileEmpty": "檔案是空的。",
+  "peImportFileUnreadable": "無法讀取這個檔案，請確認是 UTF-8 編碼的 CSV。",
+  "peImportMissingColumns": "缺少欄位：{columns}",
+  "@peImportMissingColumns": {
+    "placeholders": {
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
+  "peImportNoChanges": "沒有新增或更新任何句子。",
+  "menuWhatsNew": "新功能",
+  "peWhatsNewTitle": "新功能：例句",
+  "peWhatsNewPracticalTitle": "用句子學單字",
+  "peWhatsNewPracticalBody": "把你正在學的高頻單字放進日常實用句子裡，看得懂也聽得懂。",
+  "peWhatsNewSentenceTitle": "逐句學習與朗讀",
+  "peWhatsNewSentenceBody": "每句都有翻譯和朗讀，按「我會了」標記已學會的單字。",
+  "peWhatsNewWeakTitle": "不熟悉單字優先",
+  "peWhatsNewWeakBody": "你在首頁加星號的不熟悉單字會自動同步，含這些單字的句子排在最前面。",
+  "peWhatsNewWhereTitle": "在哪裡找到",
+  "peWhatsNewWhereBody": "首頁右上角「⋮」選單 →「例句」。這頁之後也可以從同一個選單的「新功能」再打開。",
+  "peWhatsNewTry": "立即試試",
+  "peWhatsNewDone": "知道了",
+  "peImportConflict": "翻譯衝突（未寫入）",
+  "peImportBuiltInMatch": "與內建句相同（未套用）",
+  "peImportNoTranslation": "沒有翻譯（警告）",
+  "peImportInvalidLocale": "翻譯語言代碼無效",
+  "peImportInvalidTargetLanguage": "句子必須是中文（target_language 無效）",
+  "peImportInvalidTranslationColumn": "翻譯欄的語言代碼無效：{columns}",
+  "@peImportInvalidTranslationColumn": {
+    "placeholders": {
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
+  "peImportDuplicateTranslationColumn": "翻譯欄重複：{columns}",
+  "@peImportDuplicateTranslationColumn": {
+    "placeholders": {
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
+  "peImportOverwrite": "覆寫既有翻譯（只限匯入的句子）",
+  "peImportTranslationLanguage": "sentence_translation 欄的語言",
+  "peTranslationLanguage": "翻譯語言",
+  "peTranslationFollowApp": "跟隨 App 語言",
+  "peNoTranslation": "此句尚無翻譯",
+  "pePlayTranslation": "朗讀翻譯",
+  "peVoiceUnavailable": "手機沒有這個語言的語音，翻譯仍可閱讀。",
+  "peStatusDiffers": "各清單狀態不同",
+  "peOtherWords": "句中其他單字",
+  "peAutoPlay": "連續播放",
+  "pePause": "暫停",
+  "peReplay": "再讀一次",
+  "peAutoStopped": "已停止連續播放，每按一次念一句",
+  "pePlaybackSettings": "播放設定",
+  "peReadContent": "朗讀內容",
+  "peEnglishOnly": "只念中文",
+  "peEnglishAndTranslation": "中文＋翻譯",
+  "peRepeatCount": "每句念幾次",
+  "peInterval": "句子間隔",
+  "peSecondsValue": "{seconds} 秒",
+  "@peSecondsValue": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "peRateShared": "語速與詞彙巡航共用；其餘設定只影響例句。關螢幕會繼續播放。",
+  "peSettingsSummary": "{content}・讀 {count} 次・間隔 {seconds} 秒",
+  "@peSettingsSummary": {
+    "placeholders": {
+      "content": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "peSeeExamples": "看例句",
+  "peNoExamples": "「{word}」目前沒有可看的例句。",
+  "@peNoExamples": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "peExamplesNeedPremium": "「{word}」的例句需要 Premium 才能看。",
+  "@peExamplesNeedPremium": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "unlockAdKept": "看廣告解鎖的項目會一直保留，最多開到前 1/3；之後升級 Premium 解鎖全部。",
+  "unlockFreeMaxReached": "前 1/3 的免費範圍都已解鎖，升級 Premium 就能解鎖全部。",
+  "paywallPricePitch": "下定決心學好中文，每月只要 {monthly}，一年只要 {yearly}！",
+  "@paywallPricePitch": {
+    "placeholders": {
+      "monthly": {
+        "type": "String"
+      },
+      "yearly": {
+        "type": "String"
+      }
+    }
+  },
+  "starLimitTitle": "不熟悉單字庫已滿 30 個",
+  "starLimitBody": "升級可無限收藏並只播不熟悉的字。",
+  "peDailyLimitTitle": "今天的 5 句免費額度用完了",
+  "peDailyLimitBody": "明天再來，或升級 Premium 無限練習所有句子。",
+  "commonLater": "以後再說",
+  "paywallTrialOffer": "免費試用 {days} 天，之後 {price}/年",
+  "paywallTrialOfferMonthly": "免費試用 {days} 天，之後 {price}/月",
+  "@paywallTrialOffer": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "@paywallTrialOfferMonthly": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallTrialNote": "可隨時取消，試用到期前會通知你。",
+  "paywallAnnualPerMonth": "每月約 {price}",
+  "@paywallAnnualPerMonth": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallContinue": "繼續",
+  "paywallStartTrial": "開始免費試用",
+  "paywallHeadlineTrial": "{days} 天免費試用，解鎖全部內容",
+  "@paywallHeadlineTrial": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "paywallBenefitPeUnlimited": "全部例句，每天不限句數",
+  "paywallBenefitStarUnlimited": "不熟悉單字無限收藏",
+  "freeRangeDoneTitle": "免費範圍已經聽完一輪了！",
+  "freeRangeDoneBody": "看廣告再多解鎖 20 個，或升級 Premium 一次解鎖全部。",
+  "introPlayHint": "按下方 ▶ 就能開始聽，關掉螢幕也會繼續。",
+  "lcLabAppsTitle": "LC Lab 其他 App",
+  "lcLabQianguaName": "謙卦 Qiangua",
+  "lcLabQianguaDesc": "易經 64 卦牌，每日一卦的自我反思工具",
+  "lcLabTarotName": "光穗塔羅 AuraSpica Tarot",
+  "lcLabTarotDesc": "塔羅、雷諾曼、符文，含入門課程",
+  "lcLabQimenName": "奇門羅盤 Qimen Compass",
+  "lcLabQimenDesc": "奇門遁甲羅盤：即時吉方、擇時擇日、宅盤風水",
+  "speakExampleLabel": "單字念完朗讀例句",
+  "speakExampleFreeHint": "念一句含這個詞的例句（免費版每天 5 句）",
+  "speakExampleTranslationLabel": "例句也朗讀翻譯",
+  "onboardTrialBody": "喜歡這樣邊做事邊聽中文嗎？升級 Premium，全部內容都能一路聽下去。",
+  "onboardTrialNotNow": "先不用",
+  "widgetSpeakOnNextLabel": "桌面小工具：按「下一個」時朗讀",
+  "widgetNoStarredHint": "還沒有標記不熟悉的字，先顯示全部單字",
+  "widgetHideMeaningLabel": "桌面小工具：先藏翻譯，點一下才顯示",
+  "widgetTapToReveal": "點一下顯示翻譯",
+  "widgetStarFull": "免費版的不熟悉單字已滿，打開 App 可升級",
+  "widgetStreak": "連續 {days} 天",
+  "@widgetStreak": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "streakLabel": "連續學習",
+  "unitDay": "天",
+  "widgetPromptTitle": "把單字放到桌面",
+  "widgetPromptBody": "不用打開 App 也能背單字：每 30 分鐘換一個，可以發音、上一個／下一個、直接標記不熟悉。",
+  "widgetPromptAdd": "加入桌面",
+  "widgetAddToHome": "加入桌面小工具",
+  "toolsSearch": "搜尋單字",
+  "sleepTimerTitle": "睡眠定時",
+  "sleepTimerOff": "關閉定時",
+  "sleepTimerHint": "時間到會自動停止播放，適合睡前聽。",
+  "sleepTimerMinutes": "{minutes} 分鐘",
+  "@sleepTimerMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepTimerActive": "{minutes} 分鐘後停止播放",
+  "@sleepTimerActive": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewTitle": "智慧複習",
+  "reviewIntro": "依記憶曲線安排：聽過和不熟悉的字，會在快忘記時再出現。",
+  "reviewNothing": "目前沒有要複習的字。先在首頁聽幾個單字，聽過的字會自動排進複習。",
+  "reviewShowAnswer": "顯示意思",
+  "reviewForgot": "忘了",
+  "reviewRemembered": "記得",
+  "reviewDone": "今天的複習完成了！",
+  "reviewNextIn": "{days} 天後再複習",
+  "@reviewNextIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewFreeLeft": "免費版今天還能複習 {left}／{total} 個",
+  "@reviewFreeLeft": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewLimitBody": "免費版每天可複習 {count} 個字，今天已用完。升級可無限複習。",
+  "@reviewLimitBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewAboutTitle": "為什麼要智慧複習？",
+  "reviewAbout1": "記憶會隨時間快速淡忘。Ebbinghaus（1885）首先用實驗畫出「遺忘曲線」；Murre 與 Dros（2015）重做這個實驗，也得到相似的曲線。",
+  "reviewAbout2": "把複習分散在不同時間，通常比集中一次反覆練習記得更久，這叫「間隔效應」。Cepeda 等人（2006）綜合分析 300 多個實驗，支持這個結論。",
+  "reviewAbout3": "本頁依此設計（類似 Leitner 卡片盒）：聽過的字和標為不熟悉的字會排進複習；記得就把下次延後（1、2、4、7、15、30 天…），忘了就明天再來。效果因人而異，持續複習最重要。",
+  "reviewAboutSources": "研究來源",
+  "quizTitle": "聽力測驗",
+  "quizIntro": "聽發音，選出正確的意思。共 10 題，答錯的字會自動加入「不熟悉」，並排進智慧複習。",
+  "quizIntroWord": "聽發音，選出正確的單字。共 10 題，答錯的字會自動加入「不熟悉」，並排進智慧複習。",
+  "quizStart": "開始",
+  "quizReplay": "再聽一次",
+  "quizCorrect": "答對了！",
+  "quizWrongStarred": "答錯了，已加入不熟悉。",
+  "quizWrongStarFull": "答錯了。不熟悉單字庫已滿 30 個，這個字沒有加入。",
+  "quizResult": "答對 {correct}／{total} 題",
+  "@quizResult": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quizAgain": "再測一次",
+  "quizNext": "下一題",
+  "quizNotEnough": "可用的單字太少，先多解鎖一些單字再來。",
+  "searchHint": "搜尋中文、拼音或意思",
+  "searchNoResult": "找不到符合的單字",
+  "searchLocked": "這個字不在免費範圍內，升級後才能播放與查看例句。",
+  "searchPlayFromHere": "從這個字開始播放",
+  "searchExamples": "例句",
+  "widgetReviewNone": "今天沒有要智慧複習的字，先顯示全部單字",
+  "aboutTbclTitle": "TBCL 華語詞語表（第 1–7 級）",
+  "aboutToolsTitle": "簡體字與拼音",
+  "aboutAiContentTitle": "詞義與例句",
+  "aboutAiContentNote": "詞義、例句及其翻譯由 LC Lab 以 AI 編寫（例句大多使用 TBCL 詞表中的詞），並經過自動檢查。內容仍可能有誤，歡迎在 App 內回報。",
+  "statsDescTbcl": "TBCL 第 {level} 級：國家教育研究院分級的華語詞彙。字形與讀音以大陸普通話為準，臺灣用法另以附註標示。",
+  "@statsDescTbcl": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "datasetNameTbcl": "TBCL 第 {level} 級（{count} 詞）",
+  "@datasetNameTbcl": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "datasetShortTbcl": "第 {level} 級",
+  "@datasetShortTbcl": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "taiwanNote": "臺灣：{note}",
+  "@taiwanNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "simplifiedLabel": "簡體字（關閉＝繁體）",
+  "showPinyinLabel": "顯示拼音"
+}

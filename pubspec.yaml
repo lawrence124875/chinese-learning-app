@@ -1,20 +1,40 @@
 name: chineseaudio
 description: "中文背景朗讀（Chinese Audio Cruise）— 給外國人自學中文的背景朗讀 App"
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
-  sdk: '>=3.4.0 <4.0.0'
+  sdk: '>=3.0.0 <4.0.0'
 
 dependencies:
   flutter:
     sdk: flutter
-  flutter_localizations:
-    sdk: flutter
+  provider: ^6.1.2
+  shared_preferences: ^2.2.3
   flutter_tts: ^4.0.2
   audio_service: ^0.18.15
-  shared_preferences: ^2.2.3
+  firebase_core: ^3.6.0
+  firebase_crashlytics: ^4.1.3
+  firebase_analytics: ^11.3.3
+  cloud_firestore: ^5.4.4
+  package_info_plus: ^8.0.2
+  path_provider: ^2.1.4
+  purchases_flutter: ">=9.0.0 <10.8.0"
+  google_mobile_ads: ^9.0.0
+  flutter_local_notifications: ^18.0.1
+  timezone: ^0.9.4
+  permission_handler: ^11.3.1
+  android_intent_plus: ^5.1.0
   url_launcher: ^6.3.1
+  share_plus: ^10.1.4
+  csv: ^6.0.0
+  file_picker: ^8.1.4
+  in_app_review: ^2.0.10 # App 內評分邀請（Play In-App Review；只有 Android）
+  in_app_update: ^4.2.3
+  home_widget: ^0.7.0 # v38 桌面小工具（原生端在 android_extra/、ios_extra/）
+  flutter_localizations:
+    sdk: flutter
+  intl: any
 
 dev_dependencies:
   flutter_test:
@@ -22,9 +42,21 @@ dev_dependencies:
   flutter_lints: ^4.0.0
 
 flutter:
+  generate: true
   uses-material-design: true
-  # App 內容（詞表、拼音、14 語釋義）在私人 repo chinese-app-builds 的 app/，
-  # 建置時複製到 assets/content/，不放進公開 repo。
   assets:
+    # 中文版：TBCL 詞表與例句 pe_core.json（建置時由私人 repo 複製，見 scripts/fetch_content.sh）
     - assets/content/
     - assets/content/levels/
+    - assets/fonts/Nunito-OFL.txt
+    - assets/cover/cover_plain.png
+    - assets/cover/cover_logo.png
+    # 設定面板「LC Lab 其他 App」圖示（內嵌，不連網）
+    - assets/lclab/
+  # 0.3.0：只內嵌英文單字用的 Nunito ExtraBold（SIL OFL 1.1，可商用）；
+  # 其他語言一律用手機內建字體，不另外內嵌。
+  fonts:
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito-ExtraBold.ttf
+          weight: 800
