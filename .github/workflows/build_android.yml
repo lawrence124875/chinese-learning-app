@@ -48,7 +48,13 @@ jobs:
           repository: lawrence124875/chinese-app-builds
           token: ${{ secrets.BUILDS_REPO_TOKEN }}
           path: _content
-          sparse-checkout: app
+          sparse-checkout: |
+            app
+            config
+
+      # 廣告 ID、Firebase 設定：私人 repo 的 config/（同名 Secret 有值時以 Secret 為準）
+      - name: 讀 App 設定（廣告、Firebase）
+        run: bash scripts/load_app_config.sh
 
       - name: 複製 App 內容（含例句 pe_core.json）
         run: bash scripts/fetch_content.sh
@@ -61,7 +67,7 @@ jobs:
 
       - name: AndroidManifest（背景播放、通知、AdMob、桌面小工具）
         env:
-          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID || env.CFG_ADMOB_APP_ID }}
         run: bash scripts/patch_android_manifest.sh
 
       - name: MainActivity（audio_service）
@@ -73,7 +79,11 @@ jobs:
       - name: Firebase（有 Secret 才設定）
         env:
           FIREBASE_GOOGLE_SERVICES_JSON: ${{ secrets.FIREBASE_GOOGLE_SERVICES_JSON }}
-        run: bash scripts/patch_firebase.sh
+        run: |
+          if [ -z "$FIREBASE_GOOGLE_SERVICES_JSON" ] && [ -n "${CFG_GOOGLE_SERVICES_FILE:-}" ]; then
+            FIREBASE_GOOGLE_SERVICES_JSON="$(cat "$CFG_GOOGLE_SERVICES_FILE")"; export FIREBASE_GOOGLE_SERVICES_JSON
+          fi
+          bash scripts/patch_firebase.sh
 
       - name: ProGuard（R8 相容）
         run: bash scripts/patch_firebase_proguard.sh
@@ -96,10 +106,10 @@ jobs:
       - name: 建置 APK（一般版＋全解鎖測試版）
         env:
           REVENUECAT_API_KEY: ${{ secrets.REVENUECAT_ANDROID_API_KEY }}
-          ADMOB_REWARDED_AD_UNIT_ID: ${{ secrets.ADMOB_REWARDED_AD_UNIT_ID }}
-          ADMOB_INTERSTITIAL_AD_UNIT_ID: ${{ secrets.ADMOB_INTERSTITIAL_AD_UNIT_ID }}
-          ADMOB_BANNER_AD_UNIT_ID: ${{ secrets.ADMOB_BANNER_AD_UNIT_ID }}
-          ADMOB_APP_OPEN_AD_UNIT_ID: ${{ secrets.ADMOB_APP_OPEN_AD_UNIT_ID }}
+          ADMOB_REWARDED_AD_UNIT_ID: ${{ secrets.ADMOB_REWARDED_AD_UNIT_ID || env.CFG_ADMOB_REWARDED_AD_UNIT_ID }}
+          ADMOB_INTERSTITIAL_AD_UNIT_ID: ${{ secrets.ADMOB_INTERSTITIAL_AD_UNIT_ID || env.CFG_ADMOB_INTERSTITIAL_AD_UNIT_ID }}
+          ADMOB_BANNER_AD_UNIT_ID: ${{ secrets.ADMOB_BANNER_AD_UNIT_ID || env.CFG_ADMOB_BANNER_AD_UNIT_ID }}
+          ADMOB_APP_OPEN_AD_UNIT_ID: ${{ secrets.ADMOB_APP_OPEN_AD_UNIT_ID || env.CFG_ADMOB_APP_OPEN_AD_UNIT_ID }}
         run: |
           set +e
           defs="--dart-define=REVENUECAT_API_KEY=$REVENUECAT_API_KEY --dart-define=ADMOB_REWARDED_AD_UNIT_ID=$ADMOB_REWARDED_AD_UNIT_ID --dart-define=ADMOB_INTERSTITIAL_AD_UNIT_ID=$ADMOB_INTERSTITIAL_AD_UNIT_ID --dart-define=ADMOB_BANNER_AD_UNIT_ID=$ADMOB_BANNER_AD_UNIT_ID --dart-define=ADMOB_APP_OPEN_AD_UNIT_ID=$ADMOB_APP_OPEN_AD_UNIT_ID"
@@ -116,10 +126,10 @@ jobs:
         if: ${{ inputs.build_aab }}
         env:
           REVENUECAT_API_KEY: ${{ secrets.REVENUECAT_ANDROID_API_KEY }}
-          ADMOB_REWARDED_AD_UNIT_ID: ${{ secrets.ADMOB_REWARDED_AD_UNIT_ID }}
-          ADMOB_INTERSTITIAL_AD_UNIT_ID: ${{ secrets.ADMOB_INTERSTITIAL_AD_UNIT_ID }}
-          ADMOB_BANNER_AD_UNIT_ID: ${{ secrets.ADMOB_BANNER_AD_UNIT_ID }}
-          ADMOB_APP_OPEN_AD_UNIT_ID: ${{ secrets.ADMOB_APP_OPEN_AD_UNIT_ID }}
+          ADMOB_REWARDED_AD_UNIT_ID: ${{ secrets.ADMOB_REWARDED_AD_UNIT_ID || env.CFG_ADMOB_REWARDED_AD_UNIT_ID }}
+          ADMOB_INTERSTITIAL_AD_UNIT_ID: ${{ secrets.ADMOB_INTERSTITIAL_AD_UNIT_ID || env.CFG_ADMOB_INTERSTITIAL_AD_UNIT_ID }}
+          ADMOB_BANNER_AD_UNIT_ID: ${{ secrets.ADMOB_BANNER_AD_UNIT_ID || env.CFG_ADMOB_BANNER_AD_UNIT_ID }}
+          ADMOB_APP_OPEN_AD_UNIT_ID: ${{ secrets.ADMOB_APP_OPEN_AD_UNIT_ID || env.CFG_ADMOB_APP_OPEN_AD_UNIT_ID }}
         run: |
           flutter build appbundle --release --build-number=${{ github.run_number }} \
             --dart-define=REVENUECAT_API_KEY=$REVENUECAT_API_KEY \
@@ -131,6 +141,24 @@ jobs:
       - name: 權限報告（只寫 summary）
         continue-on-error: true
         run: bash scripts/permission_report.sh
+
+      # 只印有沒有，不印值
+      - name: 設定檢查（廣告、Firebase、訂閱）
+        env:
+          HAS_RC: ${{ secrets.REVENUECAT_ANDROID_API_KEY != '' }}
+          U1: ${{ secrets.ADMOB_BANNER_AD_UNIT_ID || env.CFG_ADMOB_BANNER_AD_UNIT_ID }}
+          U2: ${{ secrets.ADMOB_INTERSTITIAL_AD_UNIT_ID || env.CFG_ADMOB_INTERSTITIAL_AD_UNIT_ID }}
+          U3: ${{ secrets.ADMOB_REWARDED_AD_UNIT_ID || env.CFG_ADMOB_REWARDED_AD_UNIT_ID }}
+          U4: ${{ secrets.ADMOB_APP_OPEN_AD_UNIT_ID || env.CFG_ADMOB_APP_OPEN_AD_UNIT_ID }}
+        run: |
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          ads=測試; "$bt/aapt2" dump xmltree --file AndroidManifest.xml "$apk" | grep -q "ca-app-pub-3940256099942544" || ads=正式
+          mkdir -p /tmp/x && unzip -qo "$apk" 'lib/arm64-v8a/libapp.so' -d /tmp/x
+          units=0; for u in "$U1" "$U2" "$U3" "$U4"; do if [ -n "$u" ] && grep -qa "$u" /tmp/x/lib/arm64-v8a/libapp.so; then units=$((units+1)); fi; done
+          fb=沒有; "$bt/aapt2" dump resources "$apk" | grep -q "string/google_app_id" && fb=有
+          rc=沒有金鑰（買不了訂閱）; [ "$HAS_RC" = "true" ] && rc=有金鑰
+          echo "::notice title=設定::AdMob App ID ${ads}；正式廣告單元 ${units}/4；Firebase ${fb}；RevenueCat ${rc}"
 
       - name: 大小摘要
         if: ${{ always() }}
