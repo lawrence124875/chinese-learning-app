@@ -379,5 +379,7 @@
   "datasetShortTbcl": "المستوى {level}",
   "taiwanNote": "تايوان: {note}",
   "simplifiedLabel": "الحروف المبسطة (إيقاف = التقليدية)",
-  "showPinyinLabel": "إظهار البينيين"
+  "showPinyinLabel": "إظهار البينيين",
+  "lcLabEnglishName": "تعلم الإنجليزية بالاستماع",
+  "lcLabEnglishDesc": "تعلّم الإنجليزية بالاستماع: كلمات وعبارات أساسية تُقرأ في الخلفية"
 }

@@ -379,5 +379,7 @@
   "datasetShortTbcl": "レベル{level}",
   "taiwanNote": "台湾：{note}",
   "simplifiedLabel": "簡体字（オフ＝繁体字）",
-  "showPinyinLabel": "ピンインを表示"
+  "showPinyinLabel": "ピンインを表示",
+  "lcLabEnglishName": "スマートリスニング・クルーズ",
+  "lcLabEnglishDesc": "聞いて覚える英語：重要単語とフレーズをバックグラウンドで読み上げ"
 }

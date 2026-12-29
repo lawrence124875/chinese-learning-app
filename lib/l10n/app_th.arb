@@ -379,5 +379,7 @@
   "datasetShortTbcl": "ระดับ {level}",
   "taiwanNote": "ไต้หวัน: {note}",
   "simplifiedLabel": "อักษรตัวย่อ (ปิด = ตัวเต็ม)",
-  "showPinyinLabel": "แสดงพินอิน"
+  "showPinyinLabel": "แสดงพินอิน",
+  "lcLabEnglishName": "คำศัพท์ภาษาอังกฤษ ฝึกฟัง",
+  "lcLabEnglishDesc": "ฝึกภาษาอังกฤษด้วยการฟัง: คำศัพท์และวลีหลัก อ่านออกเสียงเบื้องหลัง"
 }

@@ -379,5 +379,7 @@
   "datasetShortTbcl": "{level}급",
   "taiwanNote": "대만: {note}",
   "simplifiedLabel": "간체자(끄면 번체자)",
-  "showPinyinLabel": "병음 표시"
+  "showPinyinLabel": "병음 표시",
+  "lcLabEnglishName": "스마트 리스닝 크루즈",
+  "lcLabEnglishDesc": "들으며 배우는 영어: 핵심 단어와 표현을 백그라운드로 읽어 줘요"
 }

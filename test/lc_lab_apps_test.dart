@@ -13,6 +13,8 @@ void main() {
       'lcLabTarotDesc',
       'lcLabQimenName',
       'lcLabQimenDesc',
+      'lcLabEnglishName',
+      'lcLabEnglishDesc',
     ];
     final arbs = Directory('lib/l10n')
         .listSync()
@@ -26,7 +28,7 @@ void main() {
         expect((map[k] as String?)?.isNotEmpty, true, reason: '${f.path} $k');
       }
     }
-    for (final p in ['assets/lclab/qiangua.png', 'assets/lclab/tarot.png', 'assets/lclab/qimen.png']) {
+    for (final p in ['assets/lclab/english.png', 'assets/lclab/qiangua.png', 'assets/lclab/tarot.png', 'assets/lclab/qimen.png']) {
       expect(File(p).existsSync(), true, reason: p);
     }
   });
