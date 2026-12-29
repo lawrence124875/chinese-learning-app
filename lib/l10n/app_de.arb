@@ -379,5 +379,7 @@
   "datasetShortTbcl": "Stufe {level}",
   "taiwanNote": "Taiwan: {note}",
   "simplifiedLabel": "Kurzzeichen (aus = Langzeichen)",
-  "showPinyinLabel": "Pinyin anzeigen"
+  "showPinyinLabel": "Pinyin anzeigen",
+  "lcLabEnglishName": "Englisch Hören & Lernen",
+  "lcLabEnglishDesc": "Englisch hörend lernen: Kernwörter und Wendungen im Hintergrund vorgelesen"
 }

@@ -379,5 +379,7 @@
   "datasetShortTbcl": "Nível {level}",
   "taiwanNote": "Taiwan: {note}",
   "simplifiedLabel": "Caracteres simplificados (desligado = tradicionais)",
-  "showPinyinLabel": "Mostrar pinyin"
+  "showPinyinLabel": "Mostrar pinyin",
+  "lcLabEnglishName": "Aprender Inglês Ouvindo",
+  "lcLabEnglishDesc": "Aprenda inglês ouvindo: palavras e frases essenciais lidas em segundo plano"
 }

@@ -379,5 +379,7 @@
   "datasetShortTbcl": "Level {level}",
   "taiwanNote": "Taiwan: {note}",
   "simplifiedLabel": "Aksara sederhana (mati = tradisional)",
-  "showPinyinLabel": "Tampilkan pinyin"
+  "showPinyinLabel": "Tampilkan pinyin",
+  "lcLabEnglishName": "Kosakata Inggris Sambil Dengar",
+  "lcLabEnglishDesc": "Belajar bahasa Inggris sambil mendengar: kosakata dan frasa inti dibacakan di latar belakang"
 }

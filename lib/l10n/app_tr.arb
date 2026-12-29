@@ -379,5 +379,7 @@
   "datasetShortTbcl": "{level}. seviye",
   "taiwanNote": "Tayvan: {note}",
   "simplifiedLabel": "Basitleştirilmiş karakterler (kapalı = geleneksel)",
-  "showPinyinLabel": "Pinyin göster"
+  "showPinyinLabel": "Pinyin göster",
+  "lcLabEnglishName": "Dinleyerek İngilizce Öğren",
+  "lcLabEnglishDesc": "Dinleyerek İngilizce öğren: temel kelime ve ifadeler arka planda okunur"
 }

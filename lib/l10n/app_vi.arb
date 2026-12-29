@@ -379,5 +379,7 @@
   "datasetShortTbcl": "Cấp {level}",
   "taiwanNote": "Đài Loan: {note}",
   "simplifiedLabel": "Chữ giản thể (tắt = phồn thể)",
-  "showPinyinLabel": "Hiện pinyin"
+  "showPinyinLabel": "Hiện pinyin",
+  "lcLabEnglishName": "Học Từ Vựng Tiếng Anh Qua Nghe",
+  "lcLabEnglishDesc": "Học tiếng Anh qua nghe: từ vựng và cụm từ cốt lõi đọc nền"
 }
