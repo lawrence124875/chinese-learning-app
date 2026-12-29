@@ -40,7 +40,7 @@ def shot(lang, key):
     body = f'<h1>{html.escape(t)}</h1><div class="p"><div class="s"><img src="{src.resolve().as_uri()}"></div></div>'
     cut = 68 if key == '2_lock' else 0  # 鎖屏狀態列有模擬器的電信商名稱，裁掉
     css = ('body{display:flex;flex-direction:column;align-items:center}'
-           'h1{flex:none;height:340px;width:980px;display:flex;align-items:center;justify-content:center;text-align:center;'
+           'h1{flex:none;height:340px;width:980px;display:flex;align-items:center;justify-content:center;text-align:center;word-break:auto-phrase;'
            f'font-size:{76 if len(t) < 26 else 68}px;line-height:1.22;font-weight:800;text-wrap:balance}}'
            '.p{flex:none;width:786px;padding:18px;background:#2b2140;border-radius:78px;box-shadow:0 30px 70px #7a430055}'
            '.s{border-radius:62px;overflow:hidden}'
