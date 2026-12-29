@@ -33,7 +33,8 @@ def wrap(lang, body, css, w, h):
 
 
 def shot(lang, key):
-    src = raw / lang / f'{SRC[key]}.png'
+    # 阿拉伯文播放中會出現例句，中文標點目前跑到左邊，先用沒播放的首頁（App 修好後可拿掉）
+    src = raw / lang / f"{'home' if (lang, key) == ('ar', '1_listen') else SRC[key]}.png"
     if not src.exists(): return f'{lang}/{key} 沒有原始畫面'
     d = out / lang; d.mkdir(parents=True, exist_ok=True)
     t = CAP[lang][key]
