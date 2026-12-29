@@ -1,0 +1,112 @@
+name: Store screenshots
+
+# Play 商店截圖：模擬器裝私人 repo 最新的 _unlocked APK 拍真實畫面，原始圖打包到私人 repo Release「store-raw」。
+# 公開 repo 不留 APK、圖片（不用 artifact、快取；記錄檔只有張數）。
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: 'all＝16 語重拍＋合成；compose＝只重新合成；video＝錄前景服務示範影片'
+        type: choice
+        options: [all, compose, video]
+        default: all
+      langs:
+        description: '只補拍這些語言（逗號分隔）；空白＝16 語'
+        default: ''
+
+jobs:
+  shoot:
+    if: ${{ inputs.what == 'all' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        langs: ${{ fromJSON(inputs.langs != '' && format('["{0}"]', inputs.langs) || '["en,zh-Hant,zh-Hans,ja","ko,vi,id,th","es,pt-BR,fr,it","ar,de,tr,pl"]') }}
+    env:
+      GH_TOKEN: ${{ secrets.BUILDS_REPO_TOKEN }}
+      BUILDS: lawrence124875/chinese-app-builds
+    steps:
+      - uses: actions/checkout@v5
+      - name: 下載最新測試版 APK（只在 runner 暫存）
+        run: |
+          set -euo pipefail
+          tag=$(gh api "repos/$BUILDS/releases?per_page=30" -q '.[].tag_name' | grep -E '^android-run[0-9]+$' | sort -V | tail -1)
+          mkdir -p "$RUNNER_TEMP/apk"
+          gh release download "$tag" --repo "$BUILDS" --pattern '*_unlocked.apk' --dir "$RUNNER_TEMP/apk"
+          mv "$RUNNER_TEMP"/apk/*.apk "$RUNNER_TEMP/apk/app.apk"
+          echo "::notice title=App 版本::$tag"
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - name: 模擬器拍攝
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 tools/store/shoot.py "$RUNNER_TEMP/apk/app.apk" "$RUNNER_TEMP/shots" "${{ matrix.langs }}"
+      - name: 打包到私人 repo
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/shots"; n=$(echo '${{ matrix.langs }}' | tr , -); zip -qr ../store-raw-$n.zip .
+          gh release view store-raw --repo "$BUILDS" >/dev/null 2>&1 || gh release create store-raw --repo "$BUILDS" --prerelease --latest=false --title '商店截圖原始檔' --notes '由 chinese-learning-app 的 Store screenshots 產生'
+          gh release upload store-raw ../store-raw-$n.zip --repo "$BUILDS" --clobber
+
+  compose:
+    needs: shoot
+    if: ${{ !cancelled() && inputs.what != 'video' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ secrets.BUILDS_REPO_TOKEN }}
+      BUILDS: lawrence124875/chinese-app-builds
+    steps:
+      - uses: actions/checkout@v5
+      - name: 商店文字與標題（私人 repo store/）
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/store" "$RUNNER_TEMP/raw"
+          for f in listing.json captions.json icon_fg.png; do gh api -H 'Accept: application/vnd.github.raw' "repos/$BUILDS/contents/store/$f" > "$RUNNER_TEMP/store/$f"; done
+          gh release download store-raw --repo "$BUILDS" --pattern 'store-raw-*.zip' --dir "$RUNNER_TEMP"
+          for z in $(ls -tr "$RUNNER_TEMP"/store-raw-*.zip); do unzip -qo "$z" -d "$RUNNER_TEMP/raw"; done
+      - name: 字型
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core fonts-noto-cjk fonts-noto-cjk-extra >/dev/null && fc-cache -f
+      - name: 合成
+        run: |
+          langs=$(cd "$RUNNER_TEMP/raw" && ls -d */ | tr -d / | paste -sd,)
+          python3 tools/store/compose.py "$RUNNER_TEMP/raw" "$RUNNER_TEMP/store" "$RUNNER_TEMP/final" "$langs" || echo "::warning::有缺圖"
+          echo "::notice title=合成::$(find "$RUNNER_TEMP/final" -name '*.png' | wc -l) 張"
+          cd "$RUNNER_TEMP/final"; zip -qr ../store-final.zip .
+          gh release upload store-raw ../store-final.zip --repo "$BUILDS" --clobber
+
+  # 前景服務權限聲明要附的示範影片→ 私人 repo Release
+  video:
+    if: ${{ inputs.what == 'video' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ secrets.BUILDS_REPO_TOKEN }}
+      BUILDS: lawrence124875/chinese-app-builds
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          set -euo pipefail
+          tag=$(gh api "repos/$BUILDS/releases?per_page=30" -q '.[].tag_name' | grep -E '^android-run[0-9]+$' | sort -V | tail -1)
+          mkdir -p "$RUNNER_TEMP/apk"; gh release download "$tag" --repo "$BUILDS" --pattern '*_unlocked.apk' --dir "$RUNNER_TEMP/apk"; mv "$RUNNER_TEMP"/apk/*.apk "$RUNNER_TEMP/apk/app.apk"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 tools/store/demo_video.py "$RUNNER_TEMP/apk/app.apk" "$RUNNER_TEMP/v"
+      - run: gh release upload store-raw "$RUNNER_TEMP/v/demo.mp4" --repo "$BUILDS" --clobber
