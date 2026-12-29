@@ -12,6 +12,8 @@ SRC = {'1_listen': 'playing', '2_lock': 'lock', '3_levels': 'levels', '4_sentenc
        '5_script': 'dark', '6_review': 'review', '7_quiz': 'quiz', '8_stats': 'stats'}
 FONT = {'zh-Hant': 'Noto Sans CJK TC', 'zh-Hans': 'Noto Sans CJK SC', 'ja': 'Noto Sans CJK JP', 'ko': 'Noto Sans CJK KR',
         'th': 'Noto Sans Thai', 'ar': 'Noto Sans Arabic'}
+# 主題圖片名稱的斷行（避免斷在詞中間）
+BREAK = {'ja': '中国語<br>リスニング・クルーズ', 'ko': '중국어<br>리스닝 크루즈', 'th': 'คำศัพท์ภาษาจีน<br>ฝึกฟัง'}
 CSS = '''*{margin:0;box-sizing:border-box}body{overflow:hidden;color:#2b2140;font-family:"%s","Noto Sans","Noto Sans CJK TC";
 background:linear-gradient(160deg,#ffc83d,#f79f2b)}'''
 
@@ -36,22 +38,25 @@ def shot(lang, key):
     d = out / lang; d.mkdir(parents=True, exist_ok=True)
     t = CAP[lang][key]
     body = f'<h1>{html.escape(t)}</h1><div class="p"><div class="s"><img src="{src.resolve().as_uri()}"></div></div>'
-    cut = 72 if key == '2_lock' else 0  # 鎖屏狀態列有模擬器的電信商名稱，裁掉
+    cut = 68 if key == '2_lock' else 0  # 鎖屏狀態列有模擬器的電信商名稱，裁掉
     css = ('body{display:flex;flex-direction:column;align-items:center}'
-           'h1{height:330px;width:960px;display:flex;align-items:center;justify-content:center;text-align:center;'
+           'h1{flex:none;height:340px;width:980px;display:flex;align-items:center;justify-content:center;text-align:center;'
            f'font-size:{76 if len(t) < 26 else 68}px;line-height:1.22;font-weight:800;text-wrap:balance}}'
-           '.p{width:836px;padding:18px;background:#2b2140;border-radius:78px;box-shadow:0 30px 70px #7a430055}'
+           '.p{flex:none;width:786px;padding:18px;background:#2b2140;border-radius:78px;box-shadow:0 30px 70px #7a430055}'
            '.s{border-radius:62px;overflow:hidden}'
-           f'img{{width:800px;display:block;margin-top:-{cut}px}}')
+           f'img{{width:750px;display:block;margin-top:-{cut}px}}')
     chrome(wrap(lang, body, css, 1080, 1920), d / f'{key}.png', 1080, 1920)
 
 
 def feature(lang):
     d = out / lang; d.mkdir(parents=True, exist_ok=True)
-    body = (f'<img src="{(store / "icon_fg.png").resolve().as_uri()}"><div><h1>{html.escape(LST[lang]["title"])}</h1>'
-            f'<p>{html.escape(CAP[lang]["feature"])}</p></div>')
-    css = ('body{display:flex;align-items:center;gap:36px;padding:0 56px 0 40px}img{width:360px;flex:none}'
-           'h1{font-size:62px;line-height:1.16;font-weight:800;text-wrap:balance}p{font-size:31px;line-height:1.4;margin-top:20px;font-weight:600;text-wrap:balance}')
+    t = BREAK.get(lang, html.escape(LST[lang]['title']))
+    sep = '・' if '・' in CAP[lang]['feature'] else ' · '
+    items = CAP[lang]['feature'].split(sep)
+    sub = ' '.join(f'<span>{html.escape(x)}{sep.rstrip() if i < len(items) - 1 else ""}</span>' for i, x in enumerate(items))
+    body = f'<img src="{(store / "icon_fg.png").resolve().as_uri()}"><div><h1>{t}</h1><p>{sub}</p></div>'
+    css = ('body{display:flex;align-items:center;gap:52px;padding:0 48px 0 64px}img{width:300px;flex:none}span{white-space:nowrap}'
+           f'h1{{font-size:{52 if lang == "ja" else 62}px;line-height:1.18;font-weight:800;text-wrap:balance}}p{{font-size:31px;line-height:1.4;margin-top:20px;font-weight:600}}')
     chrome(wrap(lang, body, css, 1024, 500), d / '0_feature.png', 1024, 500)
 
 
