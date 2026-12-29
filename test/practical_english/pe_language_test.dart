@@ -2,13 +2,13 @@ import 'package:chineseaudio/practical_english/domain/models/pe_language.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('registry has the 15 translation languages, codes unique', () {
+  test('registry has the 16 translation languages, codes unique', () {
     final codes = PeLanguages.all.map((l) => l.code).toList();
     expect(codes, [
-      'zh-TW', 'zh-CN', 'ja', 'ko', 'vi', 'id', 'es', 'pt-BR', 'th', 'ar', //
+      'en', 'zh-TW', 'zh-CN', 'ja', 'ko', 'vi', 'id', 'es', 'pt-BR', 'th', 'ar', //
       'fr', 'it', 'de', 'tr', 'pl'
     ]);
-    expect(codes.toSet().length, 15);
+    expect(codes.toSet().length, 16);
   });
 
   test('canonical codes and aliases normalize', () {
@@ -40,7 +40,6 @@ void main() {
       'chinese',
       'zh',
       '',
-      'en',
       'ru',
       'xx'
     ]) {
@@ -56,13 +55,17 @@ void main() {
     expect(PeLanguages.all.every((l) => l.hasUi), isTrue);
   });
 
-  test('English target codes only', () {
+  test('Chinese and English target codes', () {
+    // 中文版：原文是中文（大陸普通話為主）。
+    expect(PeLanguages.canonicalTarget('zh'), 'zh-CN');
+    expect(PeLanguages.canonicalTarget('zh_Hans'), 'zh-CN');
+    expect(PeLanguages.canonicalTarget('zh-TW'), 'zh-TW');
     expect(PeLanguages.canonicalTarget('en'), 'en-US');
     expect(PeLanguages.canonicalTarget('en_us'), 'en-US');
     expect(PeLanguages.canonicalTarget('EN-GB'), 'en-GB');
     expect(PeLanguages.canonicalTarget('en-AU'), 'en-AU');
     expect(PeLanguages.canonicalTarget('en-IN'), 'en-IN');
-    for (final raw in ['ja-JP', 'zh-TW', 'fr-FR', 'english', '']) {
+    for (final raw in ['ja-JP', 'fr-FR', 'english', '']) {
       expect(PeLanguages.canonicalTarget(raw), isNull, reason: raw);
     }
   });

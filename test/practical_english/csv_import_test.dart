@@ -50,6 +50,7 @@ void main() {
       baseDir: () async => dir);
 
   SentenceCsvImporter importer(SentenceRepository repo) => SentenceCsvImporter(
+      defaultTarget: 'en-US',
       repository: repo, wordIndex: WordRefIndex.build(_datasets));
 
   // 一份涵蓋所有結果類型的檔案（表頭是第 1 列）

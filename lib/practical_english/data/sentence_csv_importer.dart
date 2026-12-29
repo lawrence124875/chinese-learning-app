@@ -165,9 +165,13 @@ class SentenceCsvImporter {
   final SentenceRepository _repository;
   final WordRefIndex _wordIndex;
 
+  /// 沒有 target_language 欄時的原文語言（中文版預設 zh-CN；測試可指定）。
+  final String defaultTarget;
+
   SentenceCsvImporter({
     required SentenceRepository repository,
     required WordRefIndex wordIndex,
+    this.defaultTarget = defaultTargetLanguage,
   })  : _repository = repository,
         _wordIndex = wordIndex;
 
@@ -294,7 +298,7 @@ class SentenceCsvImporter {
       }
       final rawTarget = cell(row, iTarget);
       final target = rawTarget.isEmpty
-          ? defaultTargetLanguage
+          ? defaultTarget
           : PeLanguages.canonicalTarget(rawTarget);
       if (target == null) {
         invalidRows

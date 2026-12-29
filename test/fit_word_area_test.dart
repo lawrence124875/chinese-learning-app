@@ -10,20 +10,26 @@ import 'package:flutter_test/flutter_test.dart';
 /// 內建四份教材取最長的單字／翻譯，三種單字大小、兩種系統字級、
 /// 三種區塊高度、左到右與右到左都要放得下。
 void main() {
-  final cases = <(String, String, bool)>[];
-  for (final f in Directory('assets/data').listSync()) {
-    if (!f.path.endsWith('.json') || f.path.endsWith('manifest.json')) continue;
-    final items = (jsonDecode(File(f.path).readAsStringSync())['items'] as List)
-        .cast<Map<String, dynamic>>();
-    items.sort((a, b) =>
-        (b['w'] as String).length.compareTo((a['w'] as String).length));
-    for (final it in items.take(15)) {
-      final m = (it['m'] as Map).cast<String, String>();
-      final longestMeaning =
-          m.values.reduce((a, b) => b.length > a.length ? b : a);
-      cases.add((it['w'] as String, m['zh-TW'] ?? '', false));
-      cases.add((it['w'] as String, longestMeaning, false));
-      cases.add((it['w'] as String, m['ar'] ?? '', true));
+  // 中文版：詞表在建置時才複製進來；有就取各級最長的詞／釋義，沒有就用內建樣本。
+  final cases = <(String, String, bool)>[
+    ('中華人民共和國', 'People\'s Republic of China (official name of the country)', false),
+    ('一路順風', 'have a good trip; bon voyage (said to someone leaving)', false),
+    ('不好意思', 'حرج؛ آسف (عبارة اعتذار مهذبة عند إزعاج شخص ما)', true),
+  ];
+  final dir = Directory('assets/content/levels');
+  if (dir.existsSync()) {
+    for (final f in dir.listSync()) {
+      if (!f.path.endsWith('.json')) continue;
+      final items = (jsonDecode(File(f.path).readAsStringSync())['items'] as List)
+          .cast<Map<String, dynamic>>();
+      items.sort((a, b) =>
+          (b['t'] as String).length.compareTo((a['t'] as String).length));
+      for (final it in items.take(10)) {
+        final m = (it['d'] as Map).cast<String, String>();
+        final longest = m.values.reduce((a, b) => b.length > a.length ? b : a);
+        cases.add((it['t'] as String, longest, false));
+        cases.add((it['t'] as String, m['ar'] ?? '', true));
+      }
     }
   }
 

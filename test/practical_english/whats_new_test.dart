@@ -14,7 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _whatsNewTitle = '新功能：實用英文';
+const _whatsNewTitle = '新功能：例句';
 
 class _NoWords implements WordRepository {
   @override
@@ -226,7 +226,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.byIcon(Icons.more_vert));
       await tester.pumpAndSettle();
-      expect(find.text('實用英文'), findsOneWidget);
+      expect(find.text('例句'), findsOneWidget);
       await tester.tap(find.text('新功能'));
       await tester.pumpAndSettle();
       expect(find.text(_whatsNewTitle), findsOneWidget);
@@ -314,7 +314,7 @@ void main() {
         expect(find.byKey(const Key('home_see_examples')), entry);
         await tester.tap(find.byIcon(Icons.more_vert));
         await tester.pumpAndSettle();
-        expect(find.text('實用英文'), on ? findsOneWidget : findsNothing);
+        expect(find.text('例句'), on ? findsOneWidget : findsNothing);
         expect(find.text('新功能'), on ? findsOneWidget : findsNothing);
       });
     }
@@ -341,7 +341,7 @@ void main() {
       return [
         '$pages',
         if (find.text('四大學術教材，免費開始').evaluate().isNotEmpty) 'last=6',
-        if (find.text('實用英文：用句子學單字').evaluate().isNotEmpty) 'last=7',
+        if (find.text('例句：在語境中學詞彙').evaluate().isNotEmpty) 'last=7',
       ];
     }
 

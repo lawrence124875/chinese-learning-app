@@ -103,6 +103,6 @@ void main() {
       'primaryLocale': 'zh-TW',
       'items': [],
     });
-    expect(old.wordLocale, 'en-US');
+    expect(old.wordLocale, 'zh-CN'); // 中文版：沒有 wordLocale 的舊教材視為中文
   });
 }

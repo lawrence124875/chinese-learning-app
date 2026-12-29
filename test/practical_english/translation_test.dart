@@ -154,11 +154,10 @@ void main() {
       expect(s.translationFor(s.sentences.first)?.text, '看這個。');
     });
 
-    test('English UI shows no translation', () async {
+    test('English UI uses English translations (Chinese version)', () async {
       final s = await enter(_app(), uiKey: 'en');
-      expect(s.translationLocale, isNull);
-      expect(s.translationFor(s.sentences.first), isNull);
-      expect(s.defaultTranslationLocale, 'zh-TW');
+      expect(s.translationLocale, 'en');
+      expect(s.defaultTranslationLocale, 'en');
     });
 
     test('zh-CN falls back to zh-TW; other languages never fall back',

@@ -199,7 +199,7 @@ void main() {
       final s = await enter(_app(), tts: tts);
       await s.speakWord(_id(1));
       await s.speakWord(_id(2));
-      expect(tts.spoken, ['en-US|w1', 'en-US|w2']);
+      expect(tts.spoken, ['zh-CN|w1', 'zh-CN|w2']);
       expect(tts.stops, greaterThanOrEqualTo(2));
       await s.speakWord('no_such_word');
       expect(tts.spoken, hasLength(2));
@@ -534,7 +534,7 @@ void main() {
         '19. sentence list shows accessible sentences, coverage, lock hint',
         (tester) async {
       final s = await pumpScreen(tester);
-      expect(find.text('實用英文'), findsOneWidget);
+      expect(find.text('例句'), findsOneWidget);
       expect(find.text('Sentence two.'), findsOneWidget);
       expect(find.text('Sentence one.'), findsOneWidget);
       expect(find.text('Sentence four.'), findsNothing);
@@ -616,11 +616,11 @@ void main() {
 
       await tester.tap(find.byKey(const Key('pe_playback_settings')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('只念英文'));
+      await tester.tap(find.text('只念中文'));
       await settleIo(tester);
       await tester.tap(find.text('3').last);
       await settleIo(tester);
-      Navigator.of(tester.element(find.text('只念英文'))).pop();
+      Navigator.of(tester.element(find.text('只念中文'))).pop();
       await tester.pumpAndSettle();
       expect(find.text('只念英文・讀 3 次・間隔 2 秒'), findsOneWidget);
 

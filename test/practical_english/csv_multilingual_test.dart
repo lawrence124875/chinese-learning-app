@@ -47,6 +47,7 @@ void main() {
       loadBuiltInAsset: () async => _builtInCorpus(), baseDir: () async => dir);
 
   SentenceCsvImporter importer(SentenceRepository repo) => SentenceCsvImporter(
+      defaultTarget: 'en-US',
       repository: repo, wordIndex: WordRefIndex.build(_datasets));
 
   Future<SentenceImportResult> run(SentenceRepository repo, String csv,
