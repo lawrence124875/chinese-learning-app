@@ -22,22 +22,20 @@ see() { # 重開桌面，讀小工具的文字與看得到的按鈕
   t=$(adb shell cat /sdcard/u.xml | grep -oE '(text|content-desc)="[^"]+"' | sed -E 's/^[a-z-]+=//' | tr -d '"' | head -12 | paste -sd'|')
   echo "[$L] $1：$t"; OUT="$OUT$1：$t%0A"
 }
+open_app() { adb shell am start -W -n $PKG/com.lclab.chineseaudio.MainActivity >/dev/null; }
 adb install "$APK" | tail -1
 see "1 剛加、沒開過 App" --ez readd true
-adb shell am start -W -n $PKG/com.lclab.chineseaudio.MainActivity >/dev/null; sleep 35
-see "2 開過 App 35 秒"
-adb shell am force-stop $PKG
-see "3 刪掉重加（廣播送不到）" --ez readd true
-adb logcat -c
-adb shell am start -W -n $PKG/com.lclab.chineseaudio.MainActivity | grep -E 'TotalTime' 
-adb shell am force-stop $PKG
-see "4 開 App 後馬上離開"
-adb shell am start -W -n $PKG/com.lclab.chineseaudio.MainActivity >/dev/null; sleep 1; adb shell input keyevent HOME; sleep 20
-see "5 再刪掉重加" --ez readd true
-adb shell input tap 500 400   # 點小工具（桌面把它放在最上面 1000x500）
-for i in $(seq 20); do adb shell dumpsys activity activities | grep -E 'ResumedActivity' | grep -q $PKG && break; sleep 0.3; done
-adb shell dumpsys activity activities | grep -E 'ResumedActivity' | grep -q $PKG && OPEN=有 || OPEN=沒有
-adb shell input keyevent HOME
-see "6 點小工具打開 App（$OPEN 打開）馬上回桌面"
+open_app; sleep 30; adb shell input keyevent HOME
+see "2 開過 App 30 秒"
+# 塞住廣播約 150 秒
+for i in 1 2 3; do adb shell am broadcast -n diag.host/.Slow >/dev/null 2>&1 & done; sleep 2
+see "3 刪掉重加（廣播延後）" --ez readd true
+xy=$(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep -E 'text="(Open the app to start|Learn Chinese)' | tail -1 | grep -oE 'bounds="[^"]+"' | grep -oE '[0-9]+' | paste -sd' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
+adb shell input tap $xy
+OPEN=沒有; for i in $(seq 25); do adb shell dumpsys activity activities | grep -E 'ResumedActivity' | grep -q $PKG && { OPEN=有; break; }; sleep 0.2; done
+sleep 1; adb shell input keyevent HOME
+see "4 點小工具（$OPEN 打開 App）1 秒後回桌面"
+q=$(adb shell dumpsys activity broadcasts | grep -c 'APPWIDGET_UPDATE')
+echo "還在排隊或記錄中的小工具廣播 $q"
 adb logcat -d | grep -E "AndroidRuntime: (FATAL|java|Caused)|小工具" | tail -5
 echo "::notice title=小工具 $L::$OUT"
