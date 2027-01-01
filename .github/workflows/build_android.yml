@@ -24,6 +24,8 @@ jobs:
     timeout-minutes: 60
     env:
       HAS_TOKEN: ${{ secrets.BUILDS_REPO_TOKEN != '' }}
+      # 自用版固定簽章的憑證 SHA-256（公開資訊）。不可改：改了已安裝的自用版就不能覆蓋更新
+      PERSONAL_CERT: 2c7c2af151fff6d8576266f594ad21306f525d58779edd411c88b4d341400fd9
       HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v5
@@ -58,7 +60,8 @@ jobs:
         if: ${{ env.HAS_TOKEN == 'true' }}
         run: |
           mkdir -p ~/.android && cp _content/signing/debug.keystore ~/.android/debug.keystore
-          echo "DEBUG_CERT=$(keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | grep -m1 'SHA256:' | awk '{print $2}' | tr -d ':' | tr 'A-F' 'a-f')" >> "$GITHUB_ENV"
+          cert=$(keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | grep -m1 'SHA256:' | awk '{print $2}' | tr -d ':' | tr 'A-F' 'a-f')
+          [ "$cert" = "$PERSONAL_CERT" ] || { echo "::error::固定測試金鑰不見了或被換掉，停止建置（換金鑰＝自用版不能覆蓋更新）"; exit 1; }
 
       # 廣告 ID、Firebase 設定：私人 repo 的 config/（同名 Secret 有值時以 Secret 為準）
       - name: 讀 App 設定（廣告、Firebase）
@@ -164,7 +167,7 @@ jobs:
       # 自用版每次都要同一把簽章，否則不能覆蓋安裝、紀錄會卡在舊版
       - name: 自用版簽章與套件名檢查
         env:
-          EXPECT: ${{ env.DEBUG_CERT }}
+          EXPECT: ${{ env.PERSONAL_CERT }}
         run: |
           bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           cert=$("$bt/apksigner" verify --print-certs /tmp/unlocked.apk | grep -m1 'SHA-256' | awk '{print $NF}')
