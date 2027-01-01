@@ -161,7 +161,12 @@ class WordIndexGuard {
           e.key as String, (e.value as List).cast<String>());
     }
     if (m['w'] is String && writeWidgetOps != null) {
-      await writeWidgetOps(m['w'] as String);
+      // 小工具寫失敗也算完成：留著 pending 的話，下次啟動會蓋掉這次之後新加的紀錄。
+      try {
+        await writeWidgetOps(m['w'] as String);
+      } catch (e) {
+        debugPrint('小工具 ★ 紀錄換算失敗（不影響 App）：$e');
+      }
     }
     await prefs.remove(pendingKey);
   }

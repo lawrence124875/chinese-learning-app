@@ -109,15 +109,25 @@ void main() {
     SharedPreferences.setMockInitialValues(v24());
     await WordIndexGuard.run([old, my]);
     final now = ds('tbcl_l1', [11, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-    // 小工具那步失敗＝偏好設定寫完、pending 還在
-    await expectLater(
-        WordIndexGuard.run([now, my],
-            readWidgetOps: () async => '[]',
-            writeWidgetOps: (_) async => throw StateError('killed')),
-        throwsStateError);
-    await WordIndexGuard.run([now, my], writeWidgetOps: (_) async {});
+    var prefs = await SharedPreferences.getInstance();
+    final ids = prefs.getString('${WordIndexGuard.idsPrefix}tbcl_l1')!;
+    String? pending;
+    await WordIndexGuard.run([now, my],
+        writeWidgetOps: (_) async =>
+            pending = prefs.getString(WordIndexGuard.pendingKey));
+    // 回到「結果寫好了、★ 剛套用、其他還沒」就被關掉的狀態
+    SharedPreferences.setMockInitialValues({
+      ...v24(),
+      '${WordIndexGuard.idsPrefix}tbcl_l1': ids,
+      'starred_v1_tbcl_l1': ['1', '4', '10'],
+      WordIndexGuard.pendingKey: pending!,
+    });
+    expect(await WordIndexGuard.run([now, my]), isEmpty);
     expect(await ProgressRepository().loadStarred('tbcl_l1'), {1, 4, 10});
-    final prefs = await SharedPreferences.getInstance();
+    expect((await StatsRepository().loadStats()).totalLearned, 4);
+    prefs = await SharedPreferences.getInstance();
+    expect(prefs.getStringList('stats_all_learned_v1'),
+        ['tbcl_l1:1', 'tbcl_l1:4', 'my:1', 'tbcl_l1:10']);
     expect(prefs.containsKey(WordIndexGuard.pendingKey), isFalse);
   });
 }
