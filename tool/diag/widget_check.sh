@@ -27,15 +27,18 @@ adb install "$APK" | tail -1
 see "1 剛加、沒開過 App" --ez readd true
 open_app; sleep 30; adb shell input keyevent HOME
 see "2 開過 App 30 秒"
-# 塞住廣播約 150 秒
-for i in 1 2 3; do adb shell am broadcast -n diag.host/.Slow >/dev/null 2>&1 & done; sleep 2
-see "3 刪掉重加（廣播延後）" --ez readd true
+# 用系統防火牆（/data/system/ifw）完全擋掉送給小工具的廣播＝Redmi 延後送達時的狀態
+adb root >/dev/null; sleep 4; adb wait-for-device
+printf '<rules><broadcast block="true" log="true"><component-filter name="%s/com.lclab.chineseaudio.WordWidgetProvider"/></broadcast></rules>' $PKG > /tmp/w.xml
+adb push /tmp/w.xml /data/system/ifw/w.xml >/dev/null; adb shell 'chown system:system /data/system/ifw/w.xml; chmod 644 /data/system/ifw/w.xml; restorecon /data/system/ifw/w.xml'; sleep 3
+adb logcat -c
+see "3 刪掉重加（廣播被擋）" --ez readd true
 xy=$(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep -E 'text="(Open the app to start|Learn Chinese)' | tail -1 | grep -oE 'bounds="[^"]+"' | grep -oE '[0-9]+' | paste -sd' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
 adb shell input tap $xy
 OPEN=沒有; for i in $(seq 25); do adb shell dumpsys activity activities | grep -E 'ResumedActivity' | grep -q $PKG && { OPEN=有; break; }; sleep 0.2; done
+[ $OPEN = 沒有 ] && open_app
 sleep 1; adb shell input keyevent HOME
 see "4 點小工具（$OPEN 打開 App）1 秒後回桌面"
-q=$(adb shell dumpsys activity broadcasts | grep -c 'APPWIDGET_UPDATE')
-echo "還在排隊或記錄中的小工具廣播 $q"
+sleep 8; see "5 再過 8 秒"
 adb logcat -d | grep -E "AndroidRuntime: (FATAL|java|Caused)|小工具" | tail -5
 echo "::notice title=小工具 $L::$OUT"
