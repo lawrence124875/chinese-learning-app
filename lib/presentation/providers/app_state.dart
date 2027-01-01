@@ -25,6 +25,7 @@ import '../../data/sources/analytics_service.dart';
 import '../../data/sources/usage_consent.dart';
 import '../../data/sources/paywall_offer.dart';
 import '../../data/repositories/stats_repository.dart';
+import '../../data/repositories/word_index_guard.dart';
 import '../../data/sources/notification_service.dart';
 import '../../data/sources/background_l10n.dart';
 import '../../data/sources/cover_art.dart';
@@ -610,6 +611,14 @@ class AppState extends ChangeNotifier {
     }
     datasets = await _wordRepository.loadAllDatasets();
     datasets.addAll(await _customDatasetRepository.loadAll());
+    // 詞表改版後先把學習紀錄對到新位置，再讀 ★、播放位置等（見 WordIndexGuard）。
+    try {
+      await WordIndexGuard.run(datasets,
+          readWidgetOps: WordWidgetService.readRawStarOps,
+          writeWidgetOps: WordWidgetService.replaceStarOps);
+    } catch (e) {
+      debugPrint('學習紀錄位置檢查失敗（不影響 App）：$e');
+    }
     settings = await _progressRepository.loadSettings();
     // 統計與當機報告預設不蒐集；確認地區或使用者同意後才打開（不等它完成）。
     // 使用者屬性在關閉時設定會被忽略，所以打開後再設一次。

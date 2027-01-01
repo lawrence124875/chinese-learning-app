@@ -82,11 +82,16 @@ class LegacyMigration {
   final Future<Directory> Function() _baseDir;
   final JsonStoreErrorReporter? _onError;
 
+  /// App 啟動時已把 V1 位置對到目前詞表（WordIndexGuard），V1 ★ 一律可信；
+  /// 不再用 V2 的舊狀態改寫 V1 ★，免得蓋掉後來新加的。
+  final bool v1Aligned;
+
   LegacyMigration({
     required V1LegacyGateway gateway,
     required WordStateRepository wordStates,
     Future<Directory> Function()? baseDir,
     JsonStoreErrorReporter? onError,
+    this.v1Aligned = false,
   })  : _gateway = gateway,
         _wordStates = wordStates,
         _baseDir = baseDir ?? SentenceRepository.practicalEnglishDir,
@@ -135,7 +140,8 @@ class LegacyMigration {
       final items = dataset.items;
       final refs = [for (final item in items) WordRef.of(dataset, item)];
       final previous = stored[dataset.id];
-      final isCompatible = previous == null ||
+      final isCompatible = v1Aligned ||
+          previous == null ||
           (previous.count <= items.length &&
               fingerprint(items, previous.count) == previous.fingerprint);
 

@@ -202,6 +202,23 @@ class WordWidgetService {
     }
   }
 
+  /// 小工具 ★ 紀錄的原始內容（[WordIndexGuard] 換算位置用）。
+  static Future<String?> readRawStarOps() async {
+    if (!supported) return null;
+    await _ensureGroup();
+    return HomeWidget.getWidgetData<String>('ew_star_ops');
+  }
+
+  /// 詞表順序改變後：寫回換算過的 ★ 紀錄，並清掉小工具記的舊位置（目前的字、上一個／下一個）。
+  static Future<void> replaceStarOps(String ops) async {
+    if (!supported) return;
+    await _ensureGroup();
+    await HomeWidget.saveWidgetData<String>('ew_star_ops', ops);
+    for (final k in const ['ew_cur', 'ew_hist', 'ew_fwd', 'ew_pin']) {
+      await HomeWidget.saveWidgetData<String>(k, null);
+    }
+  }
+
   /// v39：App 已套用到哪一筆（小工具用來清掉舊紀錄）。
   static Future<int> readStarApplied() async {
     if (!supported) return 0;
