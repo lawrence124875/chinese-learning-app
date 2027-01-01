@@ -6,7 +6,8 @@
 先寫入示範用的本機資料（進度、統計、複習），再依介面文字點選，每種語言拍 8 張原始畫面。"""
 import datetime, html, json, pathlib, re, subprocess, sys, time
 
-PKG = 'com.lclab.chineseaudio'
+PKG = 'com.lclab.chineseaudio.personal'  # _unlocked＝自用版（0.2.2 起獨立套件名）
+ACT = f'{PKG}/com.lclab.chineseaudio.MainActivity'
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 apk, out = sys.argv[1], pathlib.Path(sys.argv[2])
 LANGS = {  # 輸出資料夾: (系統語言, arb, 介面是否預設繁體)
@@ -101,7 +102,7 @@ def launch():
         sh('input keyevent 224; wm dismiss-keyguard'); time.sleep(1)
         if 'mDreamingLockscreen=true' not in sh('dumpsys window | grep mDreamingLockscreen'): break
         sh('input swipe 540 1700 540 300 200'); time.sleep(1)
-    sh(f'am start -W -n {PKG}/.MainActivity'); time.sleep(3); demo()
+    sh(f'am start -W -n {ACT}'); time.sleep(3); demo()
 
 
 def nodes():
