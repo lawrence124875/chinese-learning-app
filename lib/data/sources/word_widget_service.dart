@@ -167,7 +167,7 @@ class WordWidgetService {
   static Future<int> renderNow() async {
     if (kIsWeb || !Platform.isAndroid) return 0;
     try {
-      return await const MethodChannel('englishapp/widget')
+      return await const MethodChannel('chineseaudio/widget')
               .invokeMethod<int>('render') ??
           0;
     } catch (e) {
