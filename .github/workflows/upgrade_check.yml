@@ -9,7 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      NEW: android-run25
+      NEW: android-run27
+      P1: android-run26
     steps:
       - uses: actions/checkout@v5
       - name: KVM
@@ -28,6 +29,7 @@ jobs:
             gh release download $t -R lawrence124875/chinese-app-builds -p "$f" -O raw.apk --clobber
             "$bt/apksigner" sign --ks t.jks --ks-pass pass:android --out $t.apk raw.apk
           done
+          for t in $P1 $NEW; do gh release download $t -R lawrence124875/chinese-app-builds -p 'chinese_personal_*' -O p-$t.apk --clobber; done
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
@@ -36,4 +38,6 @@ jobs:
           profile: pixel_4
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: python3 tool/diag/upgrade_check.py "$RUNNER_TEMP/android-run24.apk" "$RUNNER_TEMP/$NEW.apk" "24 → $NEW"
+          script: |
+            adb install "$RUNNER_TEMP/p-$P1.apk" && adb install -r "$RUNNER_TEMP/p-$NEW.apk" && echo "::notice title=自用版覆蓋::$P1 → $NEW 直接覆蓋成功，版本 $(adb shell dumpsys package com.lclab.chineseaudio.personal | grep -oE 'versionCode=[0-9]+' | head -1)"
+            python3 tool/diag/upgrade_check.py "$RUNNER_TEMP/android-run24.apk" "$RUNNER_TEMP/$NEW.apk" "24 → $NEW"
