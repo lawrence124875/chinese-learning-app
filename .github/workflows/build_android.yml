@@ -165,11 +165,15 @@ jobs:
           exit $s
 
       # 自用版每次都要同一把簽章，否則不能覆蓋安裝、紀錄會卡在舊版
+      # Gradle 在 runner 上不一定讀 ~/.android 的金鑰（run26 就簽成臨時金鑰），所以建好後直接指定金鑰重簽
       - name: 自用版簽章與套件名檢查
         env:
           EXPECT: ${{ env.PERSONAL_CERT }}
         run: |
           bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          for f in /tmp/unlocked.apk build/app/outputs/flutter-apk/app-release.apk; do
+            "$bt/apksigner" sign --ks ~/.android/debug.keystore --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android "$f"
+          done
           cert=$("$bt/apksigner" verify --print-certs /tmp/unlocked.apk | grep -m1 'SHA-256' | awk '{print $NF}')
           pkg=$("$bt/aapt2" dump packagename /tmp/unlocked.apk)
           [ "$pkg" = "com.lclab.chineseaudio.personal" ] || { echo "::error::自用版套件名是 $pkg"; exit 1; }
