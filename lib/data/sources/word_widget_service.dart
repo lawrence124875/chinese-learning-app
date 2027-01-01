@@ -150,11 +150,43 @@ class WordWidgetService {
           'ew_review', jsonEncode([for (final w in review) w.toJson()]));
       await HomeWidget.saveWidgetData<String>('ew_review_lbl', reviewLabel);
       await HomeWidget.saveWidgetData<String>('ew_review_none', noReviewHint);
+      // 這次成功寫入：清掉上次的錯誤訊息。
+      await HomeWidget.saveWidgetData<String>('ew_err', null);
       await HomeWidget.updateWidget(
           qualifiedAndroidName: androidName, iOSName: iOSName);
+      await renderNow();
     } catch (e) {
       debugPrint('桌面小工具同步失敗（不影響 App）：$e');
+      // 交給 AppState 記下原因並改寫簡化版。
+      rethrow;
     }
+  }
+
+  /// Android：直接在 App 程序裡重畫小工具（不經廣播；Redmi／MIUI 的廣播會晚好幾分鐘才到）。
+  /// 回傳重畫的小工具個數，失敗回傳 -1。
+  static Future<int> renderNow() async {
+    if (kIsWeb || !Platform.isAndroid) return 0;
+    try {
+      return await const MethodChannel('englishapp/widget')
+              .invokeMethod<int>('render') ??
+          0;
+    } catch (e) {
+      debugPrint('小工具直接重畫失敗：$e');
+      return -1;
+    }
+  }
+
+  /// 同步失敗時把原因寫給小工具（沒有單字時顯示在底列），方便回報。
+  static Future<void> saveError(String message) async {
+    if (!supported) return;
+    try {
+      await _ensureGroup();
+      final m = message.length > 160 ? message.substring(0, 160) : message;
+      await HomeWidget.saveWidgetData<String>('ew_err', m);
+      await HomeWidget.updateWidget(
+          qualifiedAndroidName: androidName, iOSName: iOSName);
+      await renderNow();
+    } catch (_) {}
   }
 
   /// v39：讀小工具按 ★ 的紀錄（App 只讀，不刪；用 `ew_star_applied` 記套用到哪）。

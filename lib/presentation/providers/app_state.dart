@@ -78,8 +78,13 @@ class AppState extends ChangeNotifier {
       addListener(_scheduleWidgetSync);
       // v39：回到 App 時套用小工具上按的 ★（同一份「不熟悉」紀錄）。
       _lifecycle = AppLifecycleListener(onResume: () {
-        unawaited(applyWidgetStarOps());
+        unawaited(applyWidgetStarOps().whenComplete(_scheduleWidgetSync));
+        // 回到 App 時也直接重畫一次（不靠廣播）。
+        unawaited(WordWidgetService.renderNow());
       });
+      // 剛啟動（還沒載入教材）就先用上次寫好的單字重畫：
+      // 小工具重新加入後，打開 App 再馬上回桌面也有字。
+      unawaited(WordWidgetService.renderNow());
     }
   }
 
@@ -154,8 +159,15 @@ class AppState extends ChangeNotifier {
 
   void _scheduleWidgetSync() {
     if (isLoading || datasets.isEmpty) return;
-    if (_widgetSignature() == _widgetSig) return;
-    _widgetTimer?.cancel();
+    String sig;
+    try {
+      sig = _widgetSignature();
+    } catch (e) {
+      sig = 'err:$e';
+    }
+    if (sig == _widgetSig) return;
+    // 已排好就不重排：播放中一直有畫面更新，每次往後延 2 秒可能永遠不寫入小工具。
+    if (_widgetTimer?.isActive ?? false) return;
     _widgetTimer = Timer(const Duration(seconds: 2), _syncWidget);
   }
 
@@ -175,82 +187,102 @@ class AppState extends ChangeNotifier {
     if (_widgetSyncing) return;
     _widgetSyncing = true;
     try {
-      // 先套用小工具上按的 ★，再把最新的 ★ 寫回去。
-      await applyWidgetStarOps();
-      final sig = _widgetSignature();
-      final ds = currentDataset;
-      final l10n = BackgroundL10n.current();
-      final allowed = unlockedCount(ds);
-      final rnd = Random();
-      final all = List<int>.generate(allowed, (i) => i)..shuffle(rnd);
-      final starred = currentStarred.where((i) => i < allowed).toList()
-        ..shuffle(rnd);
-      Future<WidgetWord> entry(int i) async {
-        final word = ds.items[i];
-        Sentence? s;
-        try {
-          final pool = await _accessibleExamples(word);
-          if (pool.isNotEmpty) s = pool[rnd.nextInt(pool.length)];
-        } catch (_) {}
-        return WidgetWord(
-          word: word.word,
-          // 中文版：小工具的翻譯列前面加拼音。
-          meaning: ChineseScript.showPinyin && word.pinyin.isNotEmpty
-              ? '${word.pinyin}  ${meaningOf(word)}'
-              : meaningOf(word),
-          example: s?.displayText ?? '',
-          exampleTranslation: s
-                  ?.translationFor(BackgroundL10n.translationKey())
-                  ?.text ??
-              '',
-          wordLocale: ds.wordLocale,
-          datasetId: ds.id,
-          index: i,
-        );
-      }
-
-      final allWords = [for (final i in all.take(60)) await entry(i)];
-      final starWords = [for (final i in starred.take(200)) await entry(i)];
-      // v40：今天要智慧複習的字（只取目前教材、免費範圍內）。
-      var reviewIdx = <int>[];
+      // 第一次（開 App 後）先寫不含例句的單字，小工具馬上有字；
+      // 例句要載入整個句庫，較慢，接著再寫完整版。
+      if (_widgetSig == null) await _syncWidgetBody(plain: true);
+      await _syncWidgetBody();
+    } catch (e, st) {
+      // 寫入失敗也不能讓小工具一直停在「打開 App 開始」：記下原因（小工具上會顯示），
+      // 並至少寫入不含例句的單字。
+      debugPrint('桌面小工具同步失敗：$e\n$st');
+      await WordWidgetService.saveError('$e');
       try {
-        final plan = await buildReviewPlan();
-        final prefix = '${ds.id}:';
-        reviewIdx = [
-          for (final k in plan.keys)
-            if (k.startsWith(prefix)) int.tryParse(k.substring(prefix.length)) ?? -1
-        ].where((i) => i >= 0 && i < allowed).take(60).toList();
-      } catch (_) {}
-      final reviewWords = [for (final i in reviewIdx) await entry(i)];
-      await WordWidgetService.save(
-        all: allWords,
-        starred: starWords,
-        speechRate: settings.speechRate,
-        speakOnNext: settings.widgetSpeakOnNext,
-        noStarredHint: l10n.widgetNoStarredHint,
-        datasetId: ds.id,
-        starredIndexes: currentStarred.where((i) => i < allowed),
-        starRoom: isPremium
-            ? 1 << 30
-            : max(0, FreeTierRules.starredLimit - totalStarredCount),
-        starApplied: max(0, _widgetStarApplied),
-        starFullHint: l10n.widgetStarFull,
-        hideMeaning: settings.widgetHideMeaning,
-        revealHint: l10n.widgetTapToReveal,
-        streakDays: stats.streakDays,
-        streakLast: stats.streakLast ?? '',
-        // 小工具端把 987654321 換成天數。
-        streakText: l10n.widgetStreak('987654321'),
-        review: reviewWords,
-        reviewLabel: l10n.reviewTitle,
-        noReviewHint: l10n.widgetReviewNone,
-      );
-      _widgetSig = sig;
+        await _syncWidgetBody(plain: true);
+      } catch (e2) {
+        await WordWidgetService.saveError('$e / $e2');
+        return; // 不馬上重排，免得每 2 秒重試；下次畫面更新會再試。
+      }
     } finally {
       _widgetSyncing = false;
     }
     // 同步期間又有變動就再排一次。
     _scheduleWidgetSync();
+  }
+
+  Future<void> _syncWidgetBody({bool plain = false}) async {
+    // 先套用小工具上按的 ★，再把最新的 ★ 寫回去。
+    // 簡化版也要先做：它會寫回 `ew_star_applied`，沒先讀到就會寫成 0，舊的 ★ 紀錄會重套一次。
+    await applyWidgetStarOps();
+    final sig = _widgetSignature();
+    final ds = currentDataset;
+    final l10n = BackgroundL10n.current();
+    final allowed = unlockedCount(ds);
+    final rnd = Random();
+    final all = List<int>.generate(allowed, (i) => i)..shuffle(rnd);
+    final starred = currentStarred.where((i) => i < allowed).toList()
+      ..shuffle(rnd);
+    Future<WidgetWord> entry(int i) async {
+      final word = ds.items[i];
+      Sentence? s;
+      try {
+        final pool =
+            plain ? const <Sentence>[] : await _accessibleExamples(word);
+        if (pool.isNotEmpty) s = pool[rnd.nextInt(pool.length)];
+      } catch (_) {}
+      return WidgetWord(
+        word: word.word,
+        // 中文版：小工具的翻譯列前面加拼音。
+        meaning: ChineseScript.showPinyin && word.pinyin.isNotEmpty
+            ? '${word.pinyin}  ${meaningOf(word)}'
+            : meaningOf(word),
+        example: s?.displayText ?? '',
+        exampleTranslation: s
+                ?.translationFor(BackgroundL10n.translationKey())
+                ?.text ??
+            '',
+        wordLocale: ds.wordLocale,
+        datasetId: ds.id,
+        index: i,
+      );
+    }
+
+    final allWords = [for (final i in all.take(60)) await entry(i)];
+    final starWords = [for (final i in starred.take(200)) await entry(i)];
+    // v40：今天要智慧複習的字（只取目前教材、免費範圍內）。
+    var reviewIdx = <int>[];
+    try {
+      final plan = await buildReviewPlan();
+      final prefix = '${ds.id}:';
+      reviewIdx = [
+        for (final k in plan.keys)
+          if (k.startsWith(prefix)) int.tryParse(k.substring(prefix.length)) ?? -1
+      ].where((i) => i >= 0 && i < allowed).take(60).toList();
+    } catch (_) {}
+    final reviewWords = [for (final i in reviewIdx) await entry(i)];
+    await WordWidgetService.save(
+      all: allWords,
+      starred: starWords,
+      speechRate: settings.speechRate,
+      speakOnNext: settings.widgetSpeakOnNext,
+      noStarredHint: l10n.widgetNoStarredHint,
+      datasetId: ds.id,
+      starredIndexes: currentStarred.where((i) => i < allowed),
+      starRoom: isPremium
+          ? 1 << 30
+          : max(0, FreeTierRules.starredLimit - totalStarredCount),
+      starApplied: max(0, _widgetStarApplied),
+      starFullHint: l10n.widgetStarFull,
+      hideMeaning: settings.widgetHideMeaning,
+      revealHint: l10n.widgetTapToReveal,
+      streakDays: stats.streakDays,
+      streakLast: stats.streakLast ?? '',
+      // 小工具端把 987654321 換成天數。
+      streakText: l10n.widgetStreak('987654321'),
+      review: reviewWords,
+      reviewLabel: l10n.reviewTitle,
+      noReviewHint: l10n.widgetReviewNone,
+    );
+    _widgetSig = sig;
   }
 
   /// V1／V2 共用 TTS 的朗讀擁有者（SPEC §10）。V1 只在 [_speakCurrent]
