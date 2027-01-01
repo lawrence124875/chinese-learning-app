@@ -1,0 +1,39 @@
+# 驗收用（工作分支，不合併）：版本 24 → 新版覆蓋更新，學習紀錄要原樣留下。
+name: Upgrade check
+on:
+  push:
+    branches: [claude/widget-check]
+    paths: ['.github/workflows/upgrade_check.yml', 'tool/diag/upgrade_check.py']
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEW: android-run25
+    steps:
+      - uses: actions/checkout@v5
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - name: 下載兩版一般版 APK，用同一把臨時金鑰重簽（Play 也是兩版同一張憑證）
+        env:
+          GH_TOKEN: ${{ secrets.BUILDS_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); cd "$RUNNER_TEMP"
+          keytool -genkeypair -keystore t.jks -storepass android -keypass android -alias a -dname CN=t -keyalg RSA -validity 99 >/dev/null 2>&1
+          for t in android-run24 $NEW; do
+            f=$(gh release view $t -R lawrence124875/chinese-app-builds --json assets --jq '.assets[].name' | grep -E '^chinese_[0-9.]+_run[0-9]+\.apk$')
+            gh release download $t -R lawrence124875/chinese-app-builds -p "$f" -O raw.apk --clobber
+            "$bt/apksigner" sign --ks t.jks --ks-pass pass:android --out $t.apk raw.apk
+          done
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: python3 tool/diag/upgrade_check.py "$RUNNER_TEMP/android-run24.apk" "$RUNNER_TEMP/$NEW.apk" "24 → $NEW"
