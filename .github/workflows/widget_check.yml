@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tag: [android-run27]
+        tag: [android-run28]
     steps:
       - uses: actions/checkout@v5
       - name: KVM
