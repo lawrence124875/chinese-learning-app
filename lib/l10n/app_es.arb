@@ -382,5 +382,18 @@
   "showPinyinLabel": "Mostrar pinyin",
   "lcLabEnglishName": "Aprender Inglés Escuchando",
   "lcLabEnglishDesc": "Aprende inglés escuchando: palabras y frases clave leídas en segundo plano",
-  "shareUsageLabel": "Compartir estadísticas de uso anónimas e informes de errores"
+  "shareUsageLabel": "Compartir estadísticas de uso anónimas e informes de errores",
+  "backupMenu": "Copia de seguridad y restauración",
+  "backupExport": "Exportar registros de estudio",
+  "backupExportHint": "Guárdalos en un archivo para importarlos tras reinstalar o en un teléfono nuevo",
+  "backupRestore": "Restaurar desde copia de seguridad",
+  "backupRestoreHint": "Solo añade lo que falta; no sobrescribe nada en este teléfono",
+  "backupSubject": "Copia de seguridad del vocabulario en chino",
+  "backupEmpty": "Aún no hay registros para guardar",
+  "backupExportDone": "La copia contiene:\nPalabras difíciles: {starred}\nPalabras escuchadas: {learned}\nRepaso inteligente: {review}\nListas propias: {custom}\n\nAsegúrate de guardar el archivo en la nube o enviártelo.",
+  "backupRestoreDone": "Añadido:\nPalabras difíciles: {starred}\nPalabras escuchadas: {learned}\nRepaso inteligente: {review}\nListas propias: {custom}",
+  "backupRestoreStarLimited": "La versión gratuita guarda hasta 30 palabras difíciles; otras {count} no se añadieron (suscríbete y restaura de nuevo para añadirlas).",
+  "backupRestoreSkipped": "{count} elementos no están en esta lista de palabras y se omitieron.",
+  "backupRestoreBadFile": "Este no es un archivo de copia de esta app. Elige un archivo que empiece por \"chinese_cruise_backup_\".",
+  "backupFailed": "Algo salió mal. Inténtalo de nuevo."
 }

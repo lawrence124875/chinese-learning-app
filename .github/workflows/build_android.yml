@@ -51,6 +51,14 @@ jobs:
           sparse-checkout: |
             app
             config
+            signing
+
+      # 固定測試金鑰（比照奇門）：每次簽章相同，自用版才能直接覆蓋安裝
+      - name: 安裝固定測試金鑰
+        if: ${{ env.HAS_TOKEN == 'true' }}
+        run: |
+          mkdir -p ~/.android && cp _content/signing/debug.keystore ~/.android/debug.keystore
+          echo "DEBUG_CERT=$(keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | grep -m1 'SHA256:' | awk '{print $2}' | tr -d ':' | tr 'A-F' 'a-f')" >> "$GITHUB_ENV"
 
       # 廣告 ID、Firebase 設定：私人 repo 的 config/（同名 Secret 有值時以 Secret 為準）
       - name: 讀 App 設定（廣告、Firebase）
@@ -103,7 +111,7 @@ jobs:
           if [ "$HAS_KEY" = "true" ]; then bash scripts/patch_signing_config.sh; echo "SIGNING=upload" >> "$GITHUB_ENV"
           else echo "SIGNING=debug" >> "$GITHUB_ENV"; fi
 
-      - name: 建置 APK（一般版＋全解鎖測試版）
+      - name: 建置 APK（一般版）
         env:
           REVENUECAT_API_KEY: ${{ secrets.REVENUECAT_ANDROID_API_KEY }}
           ADMOB_REWARDED_AD_UNIT_ID: ${{ secrets.ADMOB_REWARDED_AD_UNIT_ID || env.CFG_ADMOB_REWARDED_AD_UNIT_ID }}
@@ -113,11 +121,7 @@ jobs:
         run: |
           set +e
           defs="--dart-define=REVENUECAT_API_KEY=$REVENUECAT_API_KEY --dart-define=ADMOB_REWARDED_AD_UNIT_ID=$ADMOB_REWARDED_AD_UNIT_ID --dart-define=ADMOB_INTERSTITIAL_AD_UNIT_ID=$ADMOB_INTERSTITIAL_AD_UNIT_ID --dart-define=ADMOB_BANNER_AD_UNIT_ID=$ADMOB_BANNER_AD_UNIT_ID --dart-define=ADMOB_APP_OPEN_AD_UNIT_ID=$ADMOB_APP_OPEN_AD_UNIT_ID"
-          flutter build apk --release --build-number=${{ github.run_number }} $defs --dart-define=FORCE_PREMIUM=true > /tmp/build.log 2>&1; s=$?
-          if [ $s -eq 0 ]; then
-            cp build/app/outputs/flutter-apk/app-release.apk /tmp/unlocked.apk
-            flutter build apk --release --build-number=${{ github.run_number }} $defs >> /tmp/build.log 2>&1; s=$?
-          fi
+          flutter build apk --release --build-number=${{ github.run_number }} $defs > /tmp/build.log 2>&1; s=$?
           tail -n 30 /tmp/build.log
           [ $s -ne 0 ] && grep -E "\.dart:[0-9]+|Error:|error:|FAILURE|What went wrong" /tmp/build.log | head -30 | while IFS= read -r l; do echo "::error::$l"; done
           exit $s
@@ -137,6 +141,38 @@ jobs:
             --dart-define=ADMOB_INTERSTITIAL_AD_UNIT_ID=$ADMOB_INTERSTITIAL_AD_UNIT_ID \
             --dart-define=ADMOB_BANNER_AD_UNIT_ID=$ADMOB_BANNER_AD_UNIT_ID \
             --dart-define=ADMOB_APP_OPEN_AD_UNIT_ID=$ADMOB_APP_OPEN_AD_UNIT_ID
+
+      # 自用版比照英文版：獨立套件名，可和 Play 版、舊自用版並存。一定要排在一般版與 AAB 之後（會改平台資料夾）。
+      - name: 建置自用版 APK（全解鎖、套件名 .personal）
+        env:
+          REVENUECAT_API_KEY: ${{ secrets.REVENUECAT_ANDROID_API_KEY }}
+          ADMOB_REWARDED_AD_UNIT_ID: ${{ secrets.ADMOB_REWARDED_AD_UNIT_ID || env.CFG_ADMOB_REWARDED_AD_UNIT_ID }}
+          ADMOB_INTERSTITIAL_AD_UNIT_ID: ${{ secrets.ADMOB_INTERSTITIAL_AD_UNIT_ID || env.CFG_ADMOB_INTERSTITIAL_AD_UNIT_ID }}
+          ADMOB_BANNER_AD_UNIT_ID: ${{ secrets.ADMOB_BANNER_AD_UNIT_ID || env.CFG_ADMOB_BANNER_AD_UNIT_ID }}
+          ADMOB_APP_OPEN_AD_UNIT_ID: ${{ secrets.ADMOB_APP_OPEN_AD_UNIT_ID || env.CFG_ADMOB_APP_OPEN_AD_UNIT_ID }}
+        run: |
+          set +e
+          cp build/app/outputs/flutter-apk/app-release.apk /tmp/play.apk
+          bash scripts/personal_variant.sh || exit 1
+          defs="--dart-define=REVENUECAT_API_KEY=$REVENUECAT_API_KEY --dart-define=ADMOB_REWARDED_AD_UNIT_ID=$ADMOB_REWARDED_AD_UNIT_ID --dart-define=ADMOB_INTERSTITIAL_AD_UNIT_ID=$ADMOB_INTERSTITIAL_AD_UNIT_ID --dart-define=ADMOB_BANNER_AD_UNIT_ID=$ADMOB_BANNER_AD_UNIT_ID --dart-define=ADMOB_APP_OPEN_AD_UNIT_ID=$ADMOB_APP_OPEN_AD_UNIT_ID"
+          flutter build apk --release --build-number=${{ github.run_number }} $defs --dart-define=FORCE_PREMIUM=true > /tmp/build.log 2>&1; s=$?
+          tail -n 30 /tmp/build.log
+          [ $s -ne 0 ] && grep -E "\.dart:[0-9]+|Error:|error:|FAILURE|What went wrong" /tmp/build.log | head -30 | while IFS= read -r l; do echo "::error::$l"; done
+          [ $s -eq 0 ] && cp build/app/outputs/flutter-apk/app-release.apk /tmp/unlocked.apk && mv /tmp/play.apk build/app/outputs/flutter-apk/app-release.apk
+          exit $s
+
+      # 自用版每次都要同一把簽章，否則不能覆蓋安裝、紀錄會卡在舊版
+      - name: 自用版簽章與套件名檢查
+        env:
+          EXPECT: ${{ env.DEBUG_CERT }}
+        run: |
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          cert=$("$bt/apksigner" verify --print-certs /tmp/unlocked.apk | grep -m1 'SHA-256' | awk '{print $NF}')
+          pkg=$("$bt/aapt2" dump packagename /tmp/unlocked.apk)
+          [ "$pkg" = "com.lclab.chineseaudio.personal" ] || { echo "::error::自用版套件名是 $pkg"; exit 1; }
+          [ "$("$bt/aapt2" dump packagename build/app/outputs/flutter-apk/app-release.apk)" = "com.lclab.chineseaudio" ] || { echo "::error::一般版套件名不對"; exit 1; }
+          [ -n "$EXPECT" ] && [ "$cert" = "$EXPECT" ] || { echo "::error::自用版簽章不是固定金鑰"; exit 1; }
+          echo "::notice title=自用版::$pkg，固定簽章 ${cert:0:16}"
 
       - name: 權限報告（只寫 summary）
         continue-on-error: true
@@ -177,7 +213,7 @@ jobs:
           set -euo pipefail
           ver=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
           n=${{ github.run_number }}
-          files=("chinese_${ver}_run${n}.apk" "chinese_${ver}_run${n}_unlocked.apk")
+          files=("chinese_${ver}_run${n}.apk" "chinese_personal_${ver}_run${n}_unlocked.apk")
           cp build/app/outputs/flutter-apk/app-release.apk "${files[0]}"
           cp /tmp/unlocked.apk "${files[1]}"
           if [ -f build/app/outputs/bundle/release/app-release.aab ]; then
@@ -185,7 +221,7 @@ jobs:
           fi
           gh release create "android-run${n}" "${files[@]}" --repo lawrence124875/chinese-app-builds \
             --title "中文聽覺巡航 Android ${ver}（run ${n}）" \
-            --notes "commit ${{ github.sha }}；簽署：${SIGNING}（debug＝測試用，不能上架）。_unlocked＝全解鎖測試版（FORCE_PREMIUM），一般版＝照免費／訂閱規則。兩個同套件名，一次只能裝一個。"
+            --notes "commit ${{ github.sha }}；簽署：${SIGNING}（debug＝測試用，不能上架）。chinese_personal＝自用全解鎖版（套件名 .personal、固定簽章，可直接覆蓋上一個 personal 版，和 Play 版並存）；一般版＝照免費／訂閱規則，套件名同 Play 版。"
           echo "::notice title=Release::chinese-app-builds android-run${n}"
 
       - name: 沒有權杖時提醒
