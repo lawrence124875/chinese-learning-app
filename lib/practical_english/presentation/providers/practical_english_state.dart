@@ -138,6 +138,7 @@ class PracticalEnglishState extends ChangeNotifier with WidgetsBindingObserver {
         wordStates: _wordStates,
         baseDir: _baseDir,
         onError: _onError,
+        v1Aligned: true,
       ).run(datasets);
       // migration 失敗時仍可使用（狀態從現有檔案載入，下次進入重試）。
       await _wordStates.load();
